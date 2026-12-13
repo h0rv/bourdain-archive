@@ -9,7 +9,13 @@ creator:
 date: "1997"
 date_precision: year
 summary: Crime novel involving an ex-hitman, the Caribbean, violence, and Bourdain's dark comic sensibility.
-image_url: https://images-us.bookshop.org/ingram/9781582341033.jpg
+image_url: https://covers.openlibrary.org/b/id/418751-L.jpg
+jacket:
+  {
+    imprint: Villard,
+    isbn: "9780679448808",
+    source: "https://www.ballardbooks.com/pages/books/4931/anthony-bourdain/gone-bamboo",
+  }
 tags:
   - fiction
   - travel

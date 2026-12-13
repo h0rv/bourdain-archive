@@ -38,7 +38,7 @@ const catalog = collections
       const scope = indexModeFor(data, collection);
       const format = mediaTypeFor(data, collection);
       const title = entryTitle(entry);
-      const preview = previewForEntry(entry, linkPreviewCache.previews);
+      const preview = collection === 'events' ? { image: undefined } : previewForEntry(entry, linkPreviewCache.previews);
       const portrait = [
         'adaptation',
         'acted-role',
@@ -97,7 +97,6 @@ const formatOptions = [...new Set(catalog.map((item) => item.format))]
   <div class="catalog-page" data-catalog>
     <header class="catalog-intro">
       <h1 class="page-title">Archive</h1>
-      <p>Search Bourdain's work, appearances, and selected writing about him.</p>
     </header>
 
     <form class="catalog-tools" data-catalog-tools role="search">
@@ -171,20 +170,22 @@ const formatOptions = [...new Set(catalog.map((item) => item.format))]
           <div class="catalog-row-copy">
             <a class="catalog-row-title" href={entryHref(item.collection, item.data.id)}>{item.title}</a>
             <span class="catalog-row-meta">
-              {formatDate(item.data.date, item.data.date_precision)}, {formatType(item.data.type)}
+              {formatDate(item.data.date, item.data.date_precision)}{item.collection !== 'events' && `, ${formatType(item.data.type)}`}
               {item.data.show ? `, ${item.data.show}` : ''}
               {item.data.season && item.data.episode
                 ? `, S${String(item.data.season).padStart(2, '0')}E${String(item.data.episode).padStart(2, '0')}`
                 : ''}
             </span>
-            {item.scope === 'rollup' && item.data.summary && (
+            {item.collection !== 'events' && item.scope === 'rollup' && item.data.summary && (
               <p class="catalog-row-summary">{item.data.summary}</p>
             )}
           </div>
-          <div class="catalog-row-side" aria-label="Classification">
-            <span class="catalog-chip">{relationLabels[item.relation] ?? 'Reference'}</span>
-            <span class="catalog-chip">{mediaTypeLabels[item.format] ?? formatType(item.format)}</span>
-          </div>
+          {item.collection !== 'events' && (
+            <div class="catalog-row-side" aria-label="Classification">
+              <span class="catalog-chip">{relationLabels[item.relation] ?? 'Reference'}</span>
+              <span class="catalog-chip">{mediaTypeLabels[item.format] ?? formatType(item.format)}</span>
+            </div>
+          )}
         </li>
       ))}
     </ol>

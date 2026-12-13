@@ -9,7 +9,13 @@ creator:
 date: "2004"
 date_precision: year
 summary: Cookbook tied to Bourdain's years at Brasserie Les Halles, with bistro recipes and kitchen voice.
-image_url: https://is1-ssl.mzstatic.com/image/thumb/Publication211/v4/5d/0f/05/5d0f0510-4b88-179b-6dca-c9fc684bd8e3/1030036162.jpg/1200x1200bb.jpg
+image_url: https://covers.openlibrary.org/b/isbn/9781582341804-L.jpg?default=false
+jacket:
+  {
+    imprint: Bloomsbury,
+    isbn: "9781582341804",
+    source: "https://www.publishersweekly.com/9781582341804",
+  }
 tags:
   - kitchens
   - new-york

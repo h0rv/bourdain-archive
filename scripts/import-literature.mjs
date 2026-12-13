@@ -114,6 +114,7 @@ function entryFromRecord(record, id, sourceByUrl) {
     date_precision,
     publication: record.publication,
     bucket: record.bucket,
+    image_url: record.image_url,
     tags: Array.from(new Set(tags)),
     people: ['anthony-bourdain'],
     places: [],

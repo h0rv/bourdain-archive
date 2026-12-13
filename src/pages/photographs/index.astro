@@ -1,0 +1,42 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { photographs } from '../../lib/photographs';
+import { withBase } from '../../lib/site';
+---
+<BaseLayout title="Photographs">
+  <h1 class="sr-only">Photographs of Anthony Bourdain</h1>
+  <div class="photographs">
+    {photographs.map(({id, date, caption, author, source, title, alt, width, height}) => (
+      <figure id={id}>
+        <a href={withBase(`/images/${id}.jpg`)}>
+          <img src={withBase(`/images/${id}.jpg`)} {alt} {width} {height} />
+        </a>
+        <figcaption>
+          {caption}, <time datetime={date}>{date.slice(0, 4)}</time><br />
+          <a href={source} title={title}>{author}</a> · <a href="https://creativecommons.org/licenses/by/2.0/">CC BY 2.0</a>
+        </figcaption>
+      </figure>
+    ))}
+  </div>
+</BaseLayout>
+<style>
+  .photographs {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    align-items: start;
+    row-gap: 5vw;
+  }
+  figure { margin: 0; scroll-margin: 3rem; }
+  #taipei { grid-column: 1 / 8; }
+  #peabody { grid-column: 10 / 13; margin-top: 7vw; }
+  #backstage { grid-column: 4 / 12; }
+  img { display: block; width: 100%; height: auto; }
+  figcaption { margin-top: .55rem; font: .8rem/1.4 var(--sans); }
+  figcaption a { color: var(--muted); text-decoration: none; }
+  figcaption a:hover { text-decoration: underline; }
+  @media (max-width: 640px) {
+    .photographs { row-gap: 2.75rem; }
+    #taipei, #backstage { grid-column: 1 / -1; }
+    #peabody { grid-column: 5 / 12; margin: 0; }
+  }
+</style>

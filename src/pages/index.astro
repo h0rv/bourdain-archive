@@ -1,362 +1,179 @@
 ---
 import { getCollection } from 'astro:content';
-import linkPreviewCache from '../../archive/derived/link-previews.json';
-import BrowseCard from '../components/BrowseCard.astro';
 import BaseLayout from '../layouts/BaseLayout.astro';
-import { entryHref, entryTitle, formatDate, formatType, previewForEntry } from '../lib/content';
+import Sheet from '../components/Sheet.astro';
+import { entryHref, entryTitle, formatType, siteAssetUrl, sourceTimelineDate } from '../lib/content';
+import { photographs } from '../lib/photographs';
 import { withBase } from '../lib/site';
 
-const works = await getCollection('works');
 const series = await getCollection('series');
-const screen = await getCollection('screen');
-const appearances = await getCollection('appearances');
-const literature = await getCollection('literature');
-const places = await getCollection('places');
+const shows = series.filter(({data}) => data.type === 'show');
+const episodes = series.filter(({data}) => data.type === 'episode');
+const articles = await getCollection('literature');
 const events = await getCollection('events');
-const sources = await getCollection('sources');
-
-const sourceById = new Map(sources.map((entry) => [entry.data.id, entry]));
-const previewFor = (entry: any) => {
-  const own = previewForEntry(entry, linkPreviewCache.previews);
-  if (own.image) return own;
-  for (const sourceId of entry.data.sources ?? []) {
-    const source = sourceById.get(sourceId);
-    if (!source) continue;
-    const sourcePreview = previewForEntry(source, linkPreviewCache.previews);
-    if (sourcePreview.image) return { ...own, image: sourcePreview.image };
-  }
-  return own;
-};
-
-const byOldest = (left: any, right: any) =>
-  (left.data.date ?? '').localeCompare(right.data.date ?? '') ||
-  entryTitle(left).localeCompare(entryTitle(right));
-const byNewest = (left: any, right: any) =>
-  (right.data.date ?? '').localeCompare(left.data.date ?? '') ||
-  entryTitle(left).localeCompare(entryTitle(right));
-
-const primaryWorks = works.filter((entry) => entry.data.relation_to_bourdain === 'authored');
-const books = primaryWorks.filter((entry) => ['book', 'comic'].includes(entry.data.type)).sort(byOldest);
-const shorterWorks = primaryWorks.filter((entry) => !['book', 'comic'].includes(entry.data.type)).sort(byOldest);
-
-const selectedCriticism = literature
-  .filter(
-    (entry) =>
-      entry.data.status === 'confirmed' &&
-      entry.data.relation_to_bourdain === 'about' &&
-      ['essay', 'profile', 'review', 'obit'].includes(entry.data.type),
-  )
-  .sort(byNewest)
-  .slice(0, 12);
-
-const flagshipShowIds = [
-  'a-cooks-tour-show',
-  'no-reservations-show',
-  'the-layover-show',
-  'parts-unknown-show',
-];
-const flagshipOrder = new Map(flagshipShowIds.map((id, index) => [id, index]));
-const shows = series.filter((entry) => entry.data.type === 'show');
-
-const televisionGroupFor = (show: any) => {
-  if (flagshipOrder.has(show.data.id)) return 'travel';
-  const summary = (show.data.summary ?? '').toLocaleLowerCase();
-  if (summary.includes('hosted by bourdain')) return 'hosted';
-  if (summary.includes('judge') || summary.includes('competition')) return 'competition';
-  if (summary.includes('narrat') || summary.includes('produc')) return 'production';
-  return 'other';
-};
-
-const televisionRoleFor = (show: any) => {
-  if (flagshipOrder.has(show.data.id)) return 'Host';
-  const summary = (show.data.summary ?? '').toLocaleLowerCase();
-  if (summary.includes('guest judge')) return 'Guest judge';
-  if (summary.includes('mentor and judge')) return 'Judge and mentor';
-  if (summary.includes('narrated and executive produced')) return 'Narrator and executive producer';
-  if (summary.includes('executive produced')) return 'Executive producer';
-  if (summary.includes('hosted by bourdain')) return 'Host';
-  return 'Television';
-};
-
-const televisionGroups = [
-  {
-    id: 'travel',
-    title: 'Hosted travel series',
-    entries: shows
-      .filter((show) => televisionGroupFor(show) === 'travel')
-      .sort(
-        (left, right) =>
-          (flagshipOrder.get(left.data.id) ?? 99) - (flagshipOrder.get(right.data.id) ?? 99),
-      ),
-  },
-  {
-    id: 'hosted',
-    title: 'Other hosted work',
-    entries: shows.filter((show) => televisionGroupFor(show) === 'hosted').sort(byOldest),
-  },
-  {
-    id: 'production',
-    title: 'Narrated and produced',
-    entries: shows.filter((show) => televisionGroupFor(show) === 'production').sort(byOldest),
-  },
-  {
-    id: 'competition',
-    title: 'Competition and guest work',
-    entries: shows.filter((show) => televisionGroupFor(show) === 'competition').sort(byOldest),
-  },
-  {
-    id: 'other',
-    title: 'Other television work',
-    entries: shows.filter((show) => televisionGroupFor(show) === 'other').sort(byOldest),
-  },
-  {
-    id: 'guest',
-    title: 'Guest roles and cameos',
-    entries: screen
-      .filter((entry) => entry.data.tags?.includes('television'))
-      .sort(byNewest),
-  },
-].filter((group) => group.entries.length > 0);
-
-const filmRecords = screen.filter((entry) => !entry.data.tags?.includes('television'));
-const screenGroups = [
-  {
-    id: 'roles',
-    title: 'Films and documentaries',
-    entries: filmRecords.filter((entry) => entry.data.relation_to_bourdain !== 'about').sort(byNewest),
-  },
-  {
-    id: 'about',
-    title: 'Films about Bourdain',
-    entries: filmRecords.filter((entry) => entry.data.relation_to_bourdain === 'about').sort(byNewest),
-  },
+const sourceRecords = await getCollection('sources');
+const sources = new Map(sourceRecords.map(({data}) => [data.id, data.url]));
+const webWriting = sourceRecords.filter(({data}) => ['field-note', 'social-writing'].includes(data.type))
+  .map(({data}) => ({
+    date: sourceTimelineDate(data).date, href: data.url,
+    title: data.title.replace(/^Bourdain's field notes - /, ''),
+    publication: data.type === 'field-note' ? 'Field notes' : new URL(data.url).hostname.replace(/^(www|anthonybourdain)\./, ''),
+  }))
+  // Undated posts remain accessible by publication on the Writing page.
+  .filter(({date}) => date)
+  .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? '') || a.title.localeCompare(b.title));
+const works = [
+  ...await getCollection('works'), ...shows,
+  ...await getCollection('screen'), ...await getCollection('appearances'),
 ];
 
-const interviews = [...appearances].sort(byNewest);
-
-type MediaShape = 'portrait' | 'landscape' | 'square';
-
-const shapeFromImageUrl = (image?: string): MediaShape | undefined => {
-  if (!image) return undefined;
-  let normalized = image.toLocaleLowerCase();
-  try {
-    normalized = decodeURIComponent(normalized);
-  } catch {
-    // Keep the original URL when it contains an incomplete escape sequence.
-  }
-
-  const dimensions = [...normalized.matchAll(/(\d{3,4})x(\d{3,4})/g)].at(-1);
-  if (dimensions) {
-    const ratio = Number(dimensions[1]) / Number(dimensions[2]);
-    if (ratio >= 1.25) return 'landscape';
-    if (ratio <= 0.8) return 'portrait';
-    return 'square';
-  }
-
-  if (/(?:ytimg|youtube|horizontal|_wide\b|maxresdefault|sddefault|hqdefault)/.test(normalized)) {
-    return 'landscape';
-  }
-  return undefined;
-};
-
-const mediaShapeFor = (entry: any, image?: string): MediaShape => {
-  const imageShape = shapeFromImageUrl(image);
-  if (imageShape) return imageShape;
-  if (['book', 'comic', 'show', 'documentary', 'film', 'adaptation', 'television'].includes(entry.data.type)) {
-    return 'portrait';
-  }
-  if (['podcast', 'radio'].includes(entry.data.type)) return 'square';
-  return 'landscape';
-};
-
-const referencedCollections = [...works, ...series, ...screen, ...appearances, ...literature, ...events];
-const placeUse = new Map<string, number>();
-for (const entry of referencedCollections) {
-  for (const placeId of new Set(entry.data.places ?? [])) {
-    placeUse.set(placeId, (placeUse.get(placeId) ?? 0) + 1);
-  }
+// Only the four travel shows have individual air dates in the archive.
+const lastAirDates = new Map<string, string>();
+for (const {data: {parent_id, date}} of episodes) {
+  if (parent_id && date && date > (lastAirDates.get(parent_id) ?? '')) lastAirDates.set(parent_id, date);
 }
-const featuredPlaces = places
-  .filter((place) => place.data.status === 'confirmed' && (placeUse.get(place.data.id) ?? 0) > 0)
-  .sort(
-    (left, right) =>
-      (placeUse.get(right.data.id) ?? 0) - (placeUse.get(left.data.id) ?? 0) ||
-      left.data.name.localeCompare(right.data.name),
-  )
-  .slice(0, 15);
+const prints = [
+  ...works.map((entry) => {
+    const {id, type, date, image_url} = entry.data;
+    const end = lastAirDates.get(id)?.slice(0, 4);
+    const year = date?.slice(0, 4);
+    return {
+      date, title: entryTitle(entry), href: entryHref(entry.collection, id),
+      image: siteAssetUrl(image_url), year: end && end !== year ? `${year}–${end}` : year,
+      medium: type === 'show' ? 'Television' : formatType(type),
+    };
+  }),
+  ...photographs.map(({id, caption, date, author, title, source}) => ({
+    date, title: caption, year: date.slice(0, 4), href: withBase(`/photographs/#${id}`),
+    image: withBase(`/images/${id}.jpg`), medium: 'Photograph',
+    credit: {author, source, title},
+  })),
+];
+
+// Keep the early, sparsely documented years together. Later years stand alone.
+function period(date?: string | null) {
+  if (!date) return 'Undated';
+  const year = date.slice(0, 4);
+  if (year < '2000') return '1956–1999';
+  if (year < '2005') return '2000–2004';
+  if (year < '2008') return '2005–2007';
+  if (year < '2011') return '2008–2010';
+  return year;
+}
+const dates = [...prints, ...webWriting].map(({date}) => date).concat(
+  [...events, ...episodes, ...articles].map(({data}) => data.date),
+);
+const periods = [...new Set(dates.map(period))].sort();
+const milestones: Record<string, string> = {
+  born: 'Born in New York City',
+  'vassar-dropout': 'Leaves Vassar College',
+  'cia-graduation': 'Graduates from the Culinary Institute of America',
+  'les-halles-executive-chef': 'Executive chef, Brasserie Les Halles',
+  'dont-eat-before-reading-this': 'The New Yorker publishes “Don’t Eat Before Reading This”',
+  'parts-unknown-premiere': 'Parts Unknown premieres on CNN',
+  death: 'Dies in Kaysersberg, France',
+};
+function label(date?: string | null) {
+  if (!date) return '';
+  if (date.length === 4) return date;
+  return new Date(date).toLocaleDateString('en-GB', {
+    timeZone: 'UTC', day: date.length > 7 ? 'numeric' : undefined, month: 'short', year: 'numeric',
+  });
+}
+const timeline = periods.map((range) => {
+  const inRange = ({data}: {data: {date?: string | null}}) => period(data.date) === range;
+  const items = prints.filter(({date}) => period(date) === range)
+    .sort((a, b) => (a.date ?? '').localeCompare(b.date ?? '') || a.title.localeCompare(b.title));
+  const life = events.filter(inRange).map(({data}) => ({
+    id: data.id, date: data.date ?? '', title: milestones[data.id] ?? data.title,
+    href: data.id === 'parts-unknown-premiere' ? entryHref('series', 'parts-unknown-show') : sources.get(data.sources[0]),
+  }));
+  const aired = episodes.filter(inRange);
+  const runs = shows.map(({data}) => ({
+    title: data.title, date: data.date,
+    episodes: aired.filter((episode) => episode.data.parent_id === data.id)
+      .sort((a, b) => (a.data.date ?? a.data.id).localeCompare(b.data.date ?? b.data.id)),
+  })).filter((run) => run.episodes.length).sort((a, b) => (a.date ?? '').localeCompare(b.date ?? ''));
+  return {
+    range, items, runs, life: life.sort((a,b) => a.date.localeCompare(b.date)),
+    lists: [
+      {name: 'Posts and field notes', links: webWriting.filter(({date}) => period(date) === range)},
+      {name: 'Writing about Bourdain', links: articles.filter(inRange)
+        .sort((a,b) => (a.data.date ?? '').localeCompare(b.data.date ?? ''))
+        .map(({data}) => ({...data, href: entryHref('literature', data.id)}))},
+    ].filter(({links}) => links.length),
+  };
+});
 ---
-
-<BaseLayout title="Bourdain Archive">
-  <section class="home-section browse-section" id="writing" aria-labelledby="writing-heading">
-    <header class="section-header">
-      <div>
-        <p class="eyebrow">By Bourdain</p>
-        <h1 id="writing-heading">Writing</h1>
+<BaseLayout description="Anthony Bourdain’s life and work in chronological order, from New York kitchens to the last episode of Parts Unknown and the books published after his death.">
+  <h1 class="sr-only">Anthony Bourdain Archive</h1>
+  {timeline.map(({range, items, runs, life, lists}, index) => (
+    <section id={`year-${range.slice(0, 4)}`} aria-label={range}>
+      <header>
+        <h2>{range}</h2>
+        {life.map(({id, href, title, date}) => (
+          <div class="event" id={`event-${id}`}>
+            <time datetime={date}>{label(date)}</time>
+            {href ? <a href={href}>{title}</a> : title}
+          </div>
+        ))}
+        {runs.map((run) => (
+          <details>
+            <summary>{run.title} <small>{run.episodes.length} {run.episodes.length === 1 ? 'episode' : 'episodes'}</small></summary>
+            <ol>
+              {run.episodes.map(({data}) => (
+                <li><a href={entryHref('series', data.id)}>
+                  <small>{label(data.date) || `Season ${data.season}`}</small>{data.title}
+                </a></li>
+              ))}
+            </ol>
+          </details>
+        ))}
+      </header>
+      <div class="works">
+        {items.length > 0 && <Sheet items={items} eager={index === 0} />}
+        {lists.map(({name, links}) => (
+          <details class="reading" open={!items.length && links.length < 5}>
+            <summary>{name} ({links.length})</summary>
+            <ol>
+              {links.map(({href, title, publication, date}) => (
+                <li><a href={href}>{title} <span>{[publication, label(date)].filter(Boolean).join(', ')}</span></a></li>
+              ))}
+            </ol>
+          </details>
+        ))}
       </div>
-      <a href={withBase('/writings/')}>All writing</a>
-    </header>
-
-    <section class="browse-subsection" aria-labelledby="books-heading">
-      <h3 id="books-heading">Books and comics</h3>
-      <ol class="browse-grid">
-        {books.map((entry, index) => {
-          const preview = previewFor(entry);
-          return (
-            <li>
-              <BrowseCard
-                href={entryHref('works', entry.data.id)}
-                title={entryTitle(entry)}
-                meta={`${formatDate(entry.data.date, entry.data.date_precision)}, ${formatType(entry.data.type)}`}
-                image={preview.image}
-                shape="portrait"
-                loading={index < 2 ? 'eager' : 'lazy'}
-                priority={index === 0}
-                fallback={formatType(entry.data.type)}
-              />
-            </li>
-          );
-        })}
-      </ol>
     </section>
-
-    {shorterWorks.length > 0 && (
-      <section class="browse-subsection" aria-labelledby="short-writing-heading">
-        <h3 id="short-writing-heading">Essays and stories</h3>
-        <ol class="browse-grid">
-          {shorterWorks.map((entry) => {
-            const preview = previewFor(entry);
-            return (
-              <li>
-                <BrowseCard
-                  href={entryHref('works', entry.data.id)}
-                  title={entryTitle(entry)}
-                  meta={`${formatDate(entry.data.date, entry.data.date_precision)}, ${formatType(entry.data.type)}`}
-                  image={preview.image}
-                  shape="landscape"
-                  fallback={formatType(entry.data.type)}
-                />
-              </li>
-            );
-          })}
-        </ol>
-      </section>
-    )}
-
-    <section class="browse-subsection" aria-labelledby="criticism-heading">
-      <h3 id="criticism-heading">Writing about Bourdain</h3>
-      <ol class="browse-grid">
-        {selectedCriticism.map((entry) => {
-          const preview = previewFor(entry);
-          return (
-            <li>
-              <BrowseCard
-                href={entryHref('literature', entry.data.id)}
-                title={entryTitle(entry)}
-                meta={`${entry.data.publication ?? formatType(entry.data.type)}, ${formatDate(entry.data.date, entry.data.date_precision)}`}
-                image={preview.image}
-                shape="landscape"
-                fallback={entry.data.publication}
-              />
-            </li>
-          );
-        })}
-      </ol>
-    </section>
-  </section>
-
-  <section class="home-section browse-section" id="television" aria-labelledby="television-heading">
-    <header class="section-header">
-      <h2 id="television-heading">Television</h2>
-      <a href={withBase('/tv/')}>All television</a>
-    </header>
-    {televisionGroups.map((group) => (
-      <section class="browse-subsection" aria-labelledby={`television-${group.id}`}>
-        <h3 id={`television-${group.id}`}>{group.title}</h3>
-        <ol class="browse-grid">
-          {group.entries.map((entry) => {
-            const preview = previewFor(entry);
-            const isGuestRole = group.id === 'guest';
-            return (
-              <li>
-                <BrowseCard
-                  href={entryHref(isGuestRole ? 'screen' : 'series', entry.data.id)}
-                  title={entryTitle(entry)}
-                  meta={`${formatDate(entry.data.date, entry.data.date_precision)}, ${isGuestRole ? formatType(entry.data.type) : televisionRoleFor(entry)}`}
-                  image={preview.image}
-                  shape={mediaShapeFor(entry, preview.image)}
-                  fallback="Television"
-                />
-              </li>
-            );
-          })}
-        </ol>
-      </section>
-    ))}
-  </section>
-
-  <section class="home-section browse-section" id="film" aria-labelledby="film-heading">
-    <header class="section-header">
-      <h2 id="film-heading">Film and screen</h2>
-      <a href={withBase('/screen/')}>All film</a>
-    </header>
-    {screenGroups.map((group) => (
-      <section class="browse-subsection" aria-labelledby={`film-${group.id}`}>
-        <h3 id={`film-${group.id}`}>{group.title}</h3>
-        <ol class="browse-grid">
-          {group.entries.map((entry) => {
-            const preview = previewFor(entry);
-            return (
-              <li>
-                <BrowseCard
-                  href={entryHref('screen', entry.data.id)}
-                  title={entryTitle(entry)}
-                  meta={`${formatDate(entry.data.date, entry.data.date_precision)}, ${formatType(entry.data.type)}`}
-                  image={preview.image}
-                  shape={mediaShapeFor(entry, preview.image)}
-                  fallback={formatType(entry.data.type)}
-                />
-              </li>
-            );
-          })}
-        </ol>
-      </section>
-    ))}
-  </section>
-
-  <section class="home-section browse-section" id="interviews" aria-labelledby="interviews-heading">
-    <header class="section-header">
-      <h2 id="interviews-heading">Interviews and podcasts</h2>
-      <a href={withBase('/screen/#screen-interviews')}>All interviews</a>
-    </header>
-    <ol class="browse-grid">
-      {interviews.map((entry) => {
-        const preview = previewFor(entry);
-        return (
-          <li>
-            <BrowseCard
-              href={entryHref('appearances', entry.data.id)}
-              title={entryTitle(entry)}
-              meta={`${formatDate(entry.data.date, entry.data.date_precision)}, ${formatType(entry.data.type)}`}
-              image={preview.image}
-              shape={mediaShapeFor(entry, preview.image)}
-              fallback={formatType(entry.data.type)}
-            />
-          </li>
-        );
-      })}
-    </ol>
-  </section>
-
-  <section class="home-section places-band" id="places" aria-labelledby="places-heading">
-    <header class="section-header">
-      <h2 id="places-heading">Places</h2>
-      <a href={withBase('/map/')}>Open the map</a>
-    </header>
-    <ul class="place-links">
-      {featuredPlaces.map((place) => (
-        <li><a href={entryHref('places', place.data.id)}>{place.data.name}</a></li>
-      ))}
-    </ul>
-    <p class="section-tail"><a href={withBase('/places/')}>Place list</a></p>
-  </section>
+  ))}
 </BaseLayout>
+<style>
+  section { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 3vw; scroll-margin-top: 2rem; }
+  section + section { margin-top: clamp(3.5rem, 6vw, 7rem); }
+  header, .reading { font-size: .87rem; line-height: 1.34; }
+  h2 { font-size: 1.45rem; font-weight: 400; letter-spacing: -.045em; margin: 0 0 1.4rem; }
+  a { text-decoration: none; }
+  a:hover, summary:hover { text-decoration: underline; color: inherit; }
+  .event, header details { display: block; margin-top: .85rem; }
+  .event { scroll-margin-top: 3rem; }
+  .event:target { color: var(--accent); }
+  time, small, span { font-size: .8rem; color: var(--muted); }
+  time, small { display: block; }
+  summary { list-style: none; cursor: pointer; width: fit-content; }
+  summary::-webkit-details-marker { display: none; }
+  summary small { text-decoration: underline; text-underline-offset: .2em; }
+  ol { list-style: none; padding: 0; margin: 1rem 0; }
+  li + li { margin-top: .75rem; }
+  .reading:not(:first-child) { margin-top: 1.5rem; }
+  .reading + .reading { margin-top: .6rem; }
+  .reading summary { color: var(--muted); text-decoration: underline; text-underline-offset: .2em; }
+  .reading span { margin-left: .4rem; }
+  .works { --columns: 3; }
+  @media (max-width: 1100px) { section { grid-template-columns: 10rem minmax(0, 1fr); } }
+  @media (max-width: 760px) {
+    section { grid-template-columns: 1fr; gap: 1.5rem; }
+    .works { --columns: 2; }
+    h2 { margin-bottom: .75rem; }
+    .event { display: grid; grid-template-columns: 6.25rem 1fr; margin-top: .6rem; }
+    summary small { display: inline; margin-left: .5rem; }
+  }
+</style>

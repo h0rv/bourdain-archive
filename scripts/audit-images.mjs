@@ -14,7 +14,8 @@ import YAML from 'yaml';
 const CONTENT_ROOT = 'src/content';
 const PUBLIC_ROOT = 'public';
 const PREVIEW_CACHE = 'archive/derived/link-previews.json';
-const COLLECTIONS_EXPECTING_VISUALS = new Set(['works', 'series', 'appearances', 'screen', 'events', 'literature']);
+// Life events are text anchors on the timeline, not illustrated records.
+const COLLECTIONS_EXPECTING_VISUALS = new Set(['works', 'series', 'appearances', 'screen', 'literature']);
 const BLOCKED_IMAGE_HOSTS = new Set([
   'opengraph.githubassets.com',
   'interviews.televisionacademy.com',

@@ -1,30 +1,10 @@
 ---
 import { getCollection } from 'astro:content';
-import EntryDetail from '../../components/EntryDetail.astro';
-import eventImageAttributions from '../../../public/images/events/attribution.json';
+import { entryHref } from '../../lib/content';
 
+// Keep old bookmarks working now that milestones live on the timeline.
 export async function getStaticPaths() {
-  const entries = await getCollection('events');
-  const sources = await getCollection('sources');
-  const relatedEntries = [
-    ...(await getCollection('events')).map((entry) => ({ entry, collection: 'events' })),
-    ...(await getCollection('works')).map((entry) => ({ entry, collection: 'works' })),
-    ...(await getCollection('series')).map((entry) => ({ entry, collection: 'series' })),
-    ...(await getCollection('screen')).map((entry) => ({ entry, collection: 'screen' })),
-    ...(await getCollection('appearances')).map((entry) => ({ entry, collection: 'appearances' })),
-    ...(await getCollection('literature')).map((entry) => ({ entry, collection: 'literature' })),
-    ...(await getCollection('places')).map((entry) => ({ entry, collection: 'places' })),
-  ];
-  return entries.map((entry) => ({ params: { id: entry.data.id }, props: { entry, sources, relatedEntries } }));
+  return (await getCollection('events')).map(({data}) => ({ params: {id: data.id} }));
 }
-
-const { entry, sources, relatedEntries } = Astro.props;
-const imageAttribution = eventImageAttributions.find((item) => item.id === entry.data.id);
+return Astro.redirect(entryHref('events', Astro.params.id));
 ---
-<EntryDetail
-  entry={entry}
-  collection="events"
-  sources={sources}
-  relatedEntries={relatedEntries}
-  imageAttribution={imageAttribution}
-/>

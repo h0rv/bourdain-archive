@@ -9,7 +9,13 @@ creator:
 date: "2001"
 date_precision: year
 summary: Short nonfiction book about Mary Mallon, public health, class, food labor, and stigma.
-image_url: https://res.cloudinary.com/bloomsbury-atlas/image/upload/w_568%2Cc_scale%2Cdpr_1.5/jackets/9780747566878.jpg
+image_url: https://res.cloudinary.com/bloomsbury-atlas/image/upload/w_1000%2Cc_scale%2Cdpr_1/jackets/9781582341330.jpg
+jacket:
+  {
+    imprint: Bloomsbury,
+    isbn: "9781582341330",
+    source: "https://www.abebooks.com/signed-first-edition/Typhoid-Mary-Urban-Historical-Anthony-Bourdain/32197712056/bd",
+  }
 tags:
   - labor
   - class

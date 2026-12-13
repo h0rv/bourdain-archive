@@ -9,7 +9,8 @@ creator:
 date: "2006"
 date_precision: year
 summary: Collection of Bourdain essays and journalism on food, travel, restaurants, and culture.
-image_url: https://images-us.bookshop.org/ingram/9781596913608.jpg
+image_url: https://res.cloudinary.com/bloomsbury-atlas/image/upload/w_1000%2Cc_scale%2Cdpr_1/jackets/9781582344515.jpg
+jacket: { imprint: Bloomsbury, isbn: "9781582344515", source: "https://lccn.loc.gov/2005033245" }
 tags:
   - travel
   - kitchens

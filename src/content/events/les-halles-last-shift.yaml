@@ -1,0 +1,16 @@
+id: les-halles-last-shift
+title: Last regular shift on the line at Les Halles
+type: life-event
+record_type: event
+media_type: life-event
+relation_to_bourdain: featured
+date: "2000-08"
+date_precision: month
+summary: Bourdain hired a chef de cuisine to run the kitchen at Les Halles. He kept his connection to the restaurant after he stopped working regular shifts.
+tags: [life, kitchens]
+people: [anthony-bourdain]
+places: [les-halles, new-york-city]
+image_url: "https://www.inquirer.com/resizer/v2/H67YTS6SVZDU3L7REM2N53PXCY.jpg?auth=26eb9bbbb39c84ab5e26429745bb439a8780b43a4ef3ae6059c0a239d68717c4&width=760&height=507&smart=true"
+sources: [inquirer-les-halles-last-shift]
+related: [les-halles-executive-chef, kitchen-confidential]
+status: confirmed

@@ -8,6 +8,7 @@ import {
   formatDate,
   formatType,
   previewForEntry,
+  sourceGroupFor,
   sourceTimelineDate,
 } from '../../lib/content';
 import { withBase } from '../../lib/site';
@@ -27,22 +28,19 @@ const about = literature
   .sort((left, right) => (right.data.date ?? '').localeCompare(left.data.date ?? ''));
 
 const webWritingGroups = [
-  {
-    type: 'social-writing',
-    title: 'Tumblr, Medium, and Li.st',
-    blurb: "Posts from Bourdain's own accounts.",
-  },
-  {
-    type: 'field-note',
-    title: 'Parts Unknown field notes',
-    blurb: 'Destination notes written during the production of Parts Unknown.',
-  },
-  {
-    type: 'essay',
-    title: 'Essays and articles',
-    blurb: 'Magazine, newspaper, and web articles by Bourdain.',
-  },
-];
+  { id: 'tumblr', title: 'Tumblr' },
+  { id: 'medium', title: 'Medium' },
+  { id: 'list', title: 'Li.st' },
+  { id: 'field-notes', title: 'Field notes' },
+  { id: 'articles', title: 'Essays and articles' },
+].map((group) => ({
+  ...group,
+  entries: sources.filter(({data}) => {
+    if (group.id === 'articles') return data.relation_to_bourdain === 'authored' && ['article', 'essay'].includes(data.type);
+    return ['social-writing', 'field-note', 'recovered-archive'].includes(data.type) && sourceGroupFor(data) === group.id;
+  }).map(({data}) => ({...data, date: sourceTimelineDate(data).date}))
+    .sort((a,b) => (b.date ?? '').localeCompare(a.date ?? '') || a.title.localeCompare(b.title)),
+}));
 
 const previewFor = (entry: any) => {
   const own = previewForEntry(entry, linkPreviewCache.previews);
@@ -56,12 +54,6 @@ const previewFor = (entry: any) => {
   return own;
 };
 
-const recentPrimaryWriting = sources
-  .filter((entry) => ['social-writing', 'field-note', 'article', 'essay'].includes(entry.data.type))
-  .map((entry) => ({ entry, timeline: sourceTimelineDate(entry.data) }))
-  .filter((item) => item.timeline.date)
-  .sort((left, right) => (right.timeline.date ?? '').localeCompare(left.timeline.date ?? ''))
-  .slice(0, 8);
 ---
 
 <BaseLayout
@@ -69,14 +61,12 @@ const recentPrimaryWriting = sources
   description="Books, essays, stories, field notes, web writing, and selected criticism about Anthony Bourdain."
 >
   <header class="page-intro">
-    <h1 class="page-title">Writings</h1>
-    <p class="lede">Books and articles by Bourdain, followed by writing about him.</p>
+    <h1 class="page-title">Writing</h1>
   </header>
 
   <section class="home-section" aria-labelledby="books-heading">
     <header class="section-header">
       <div>
-        <p class="eyebrow">By Bourdain</p>
         <h2 id="books-heading">Books and comics</h2>
       </div>
     </header>
@@ -116,7 +106,6 @@ const recentPrimaryWriting = sources
     <section class="home-section" aria-labelledby="shorter-heading">
       <header class="section-header">
         <div>
-          <p class="eyebrow">By Bourdain</p>
           <h2 id="shorter-heading">Essays and stories</h2>
         </div>
       </header>
@@ -147,36 +136,26 @@ const recentPrimaryWriting = sources
   <section class="home-section" aria-labelledby="web-heading">
     <header class="section-header">
       <div>
-        <p class="eyebrow">By Bourdain</p>
         <h2 id="web-heading">Web writing</h2>
       </div>
-      <a href={withBase('/sources/')}>Browse all links</a>
+      <a href={withBase('/sources/')}>Sources</a>
     </header>
-    <div class="writing-groups">
-      {webWritingGroups.map((group) => (
-        <article>
-          <h3>{group.title}</h3>
-          <p>{group.blurb}</p>
-        </article>
-      ))}
-    </div>
-    {recentPrimaryWriting.length > 0 && (
-      <ol class="source-strip" aria-label="Recent dated primary writing">
-        {recentPrimaryWriting.map(({ entry, timeline }) => (
-          <li>
-            <a href={entryHref('sources', entry.data.id)}>{entry.data.title}</a>
-            <span>{formatDate(timeline.date, timeline.precision)}</span>
-          </li>
-        ))}
-      </ol>
-    )}
+    {webWritingGroups.map(({id, title, entries}) => entries.length > 0 && (
+      <details id={id}>
+        <summary>{title} ({entries.length})</summary>
+        <ol class="source-strip">
+          {entries.map(({title, url, date}) => (
+            <li><a href={url}>{title}</a>{date && <time datetime={date}>{date}</time>}</li>
+          ))}
+        </ol>
+      </details>
+    ))}
   </section>
 
   <section class="home-section" id="about" aria-labelledby="about-heading">
     <header class="section-header">
       <div>
-        <p class="eyebrow">About Bourdain</p>
-        <h2 id="about-heading">Profiles, criticism, and remembrance</h2>
+        <h2 id="about-heading">Writing about Bourdain</h2>
       </div>
     </header>
     <ol class="editorial-list">
@@ -204,3 +183,11 @@ const recentPrimaryWriting = sources
     </ol>
   </section>
 </BaseLayout>
+<style>
+  summary { list-style: none; cursor: pointer; font-size: .92rem; padding-block: .38rem; width: fit-content; }
+  summary::-webkit-details-marker { display: none; }
+  summary:hover, details[open] summary { text-decoration: underline; }
+  time { color: var(--muted); font-size: .8rem; }
+  .source-strip { margin: .5rem 0 2rem; }
+  .source-strip a { overflow-wrap: anywhere; }
+</style>

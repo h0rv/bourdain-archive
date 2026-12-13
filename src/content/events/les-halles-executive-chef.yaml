@@ -8,7 +8,7 @@ contributors:
   - anthony-bourdain
 date: "1998"
 date_precision: year
-summary: Bourdain becomes executive chef at Brasserie Les Halles, the New York restaurant later tied closely to Kitchen Confidential.
+summary: Bourdain became executive chef at Brasserie Les Halles in 1998. In August 2000, he hired a chef de cuisine to run the kitchen and stopped working regular shifts on the line.
 image_url: /images/events/les-halles-executive-chef.jpg
 tags:
   - life
@@ -19,7 +19,9 @@ people:
 places:
   - les-halles
   - new-york-city
-sources: []
+sources:
+  - hells-kitchen-new-yorker
+  - inquirer-les-halles-last-shift
 related:
   - kitchen-confidential
   - les-halles-cookbook

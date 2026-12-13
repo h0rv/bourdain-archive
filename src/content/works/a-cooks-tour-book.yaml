@@ -6,10 +6,16 @@ media_type: book-print
 relation_to_bourdain: authored
 creator:
   - anthony-bourdain
-date: "2001"
-date_precision: year
+date: "2001-12-07"
+date_precision: day
 summary: Travel and food book following Bourdain's search for memorable meals and the cultures around them.
-image_url: https://images-us.bookshop.org/ingram/9780060012786.jpg
+image_url: https://res.cloudinary.com/bloomsbury-atlas/image/upload/w_1000%2Cc_scale%2Cdpr_1/jackets/9781582341408.jpg
+jacket:
+  {
+    imprint: Bloomsbury,
+    isbn: "9781582341408",
+    source: "https://www.bloomsbury.com/us/cooks-tour-9781582341408/",
+  }
 tags:
   - travel
   - food-media

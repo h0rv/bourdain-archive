@@ -12,9 +12,9 @@ media_type: tv-video
 relation_to_bourdain: featured
 contributors:
   - anthony-bourdain
-date: null
-date_precision: unknown
-summary: A catalogue-listed themed compilation gathers encounters with musicians, nightlife, excess, and the unruly cultures surrounding food and travel.
+date: "2012-09-17"
+date_precision: day
+summary: Bourdain revisits encounters with musicians and nights out from earlier trips.
 tags:
   - food-media
   - compilation
@@ -25,7 +25,7 @@ places: []
 sources:
   - no-reservations-tvdb
 related: []
-status: partial
+status: confirmed
 identifiers:
   tmdb: "tv:4533:s8:e11"
 availability:

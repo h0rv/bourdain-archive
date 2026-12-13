@@ -2,230 +2,120 @@
   "source": {
     "id": "literature-about-bourdain",
     "raw_path": "archive/raw/literature-about-bourdain.md",
-    "notes": "Manually collected articles, profiles, reviews, tributes, and criticism about Anthony Bourdain."
+    "notes": "Selected reporting, criticism and firsthand accounts of Bourdain’s work."
   },
   "records": [
     {
       "bucket": "Profile",
       "title": "Anthony Bourdain’s Moveable Feast",
       "publication": "The New Yorker",
-      "url": "https://www.newyorker.com/magazine/2017/02/13/anthony-bourdains-moveable-feast"
+      "url": "https://www.newyorker.com/magazine/2017/02/13/anthony-bourdains-moveable-feast",
+      "image_url": "https://media.newyorker.com/photos/59097dd2c14b3c606c1098da/16:9/w_1280,c_limit/170213_r29425.jpg"
     },
     {
       "bucket": "Remembrance",
       "title": "Travels with Anthony Bourdain",
       "publication": "The New Yorker",
-      "url": "https://www.newyorker.com/news/postscript/travels-with-anthony-bourdain"
+      "url": "https://www.newyorker.com/news/postscript/travels-with-anthony-bourdain",
+      "image_url": "https://media.newyorker.com/photos/5b1ab7751418f038a67040ae/16:9/w_1280,c_limit/Keefe-TravelsWithBourdain.jpg"
     },
     {
       "bucket": "Literary analysis",
       "title": "What Anthony Bourdain’s Early Crime Fiction Novels Reveal",
       "publication": "Eater",
-      "url": "https://www.eater.com/2017/1/25/14376996/anthony-bourdain-novels-fiction"
-    },
-    {
-      "bucket": "Literary legacy",
-      "title": "Anthony Bourdain’s Literary Legacy in 13 Books",
-      "publication": "Eater",
-      "url": "https://www.eater.com/2018/6/13/16774768/anthony-bourdain-books"
+      "url": "https://www.eater.com/2017/1/25/14376996/anthony-bourdain-novels-fiction",
+      "image_url": "https://platform.eater.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/7865593/bourdain_color_smoke.jpg?quality=90&strip=all&crop=2.25%2C0%2C95.5%2C100&w=1200"
     },
     {
       "bucket": "Biography review",
       "title": "Who Knows Anthony Bourdain?",
       "publication": "Eater",
-      "url": "https://www.eater.com/22747424/anthony-bourdain-biography-laurie-woolever-book-review"
-    },
-    {
-      "bucket": "Tribute/interview",
-      "title": "Andrew Zimmern on Bourdain: “You Don’t Know Which of Your Friends Is Suffering”",
-      "publication": "Eater",
-      "url": "https://www.eater.com/2018/6/8/17441550/andrew-zimmern-mourns-anthony-bourdain"
+      "url": "https://www.eater.com/22747424/anthony-bourdain-biography-laurie-woolever-book-review",
+      "image_url": "https://platform.eater.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/22957660/187622944.jpg?quality=90&strip=all&crop=0%2C9.3654762835039%2C100%2C81.269047432992&w=1200"
     },
     {
       "bucket": "Legacy essay",
       "title": "Anthony Bourdain Rewrote the Rules for Food and Travel TV",
       "publication": "Eater",
-      "url": "https://www.eater.com/2018/6/8/17441262/anthony-bourdain-food-and-travel-shows-legacy"
-    },
-    {
-      "bucket": "Tributes",
-      "title": "Chefs and Food Writers Remember Anthony Bourdain",
-      "publication": "Eater",
-      "url": "https://www.eater.com/2018/6/8/17442084/anthony-bourdain-remembered"
-    },
-    {
-      "bucket": "Grief/fandom",
-      "title": "Who Was Bourdain Day For?",
-      "publication": "Eater",
-      "url": "https://www.eater.com/2019/6/27/18761641/anthony-bourdain-day-june-25-grief-mourning-fans"
+      "url": "https://www.eater.com/2018/6/8/17441262/anthony-bourdain-food-and-travel-shows-legacy",
+      "image_url": "https://platform.eater.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/10765081/parts_unknown_uruguay_anthony_bourdain.png?quality=90&strip=all&crop=0%2C3.4037885308603%2C100%2C93.192422938279&w=1200"
     },
     {
       "bucket": "TV legacy interview",
       "title": "“Parts Unknown” Producer Sandra Zweig on Anthony Bourdain’s TV Legacy",
       "publication": "Eater",
-      "url": "https://www.eater.com/2018/11/9/18080354/anthony-bourdain-parts-unknown-sandra-zweig-interview"
-    },
-    {
-      "bucket": "Book/interview",
-      "title": "How Anthony Bourdain’s Longtime Assistant Made His New Book a Reality",
-      "publication": "Eater",
-      "url": "https://www.eater.com/22388507/anthony-bourdain-world-travel-book-laurie-woolever-interview"
-    },
-    {
-      "bucket": "Legacy commentary",
-      "title": "Samin Nosrat Discusses Anthony Bourdain’s Complicated Legacy",
-      "publication": "Eater",
-      "url": "https://www.eater.com/2018/11/1/18049550/samin-nosrat-on-anthony-bourdain-netflix-podcast"
+      "url": "https://www.eater.com/2018/11/9/18080354/anthony-bourdain-parts-unknown-sandra-zweig-interview",
+      "image_url": "https://platform.eater.com/wp-content/uploads/sites/2/chorus/uploads/chorus_asset/file/13418617/ABPU_S12_LES7.jpg?quality=90&strip=all&crop=0%2C10.732984293194%2C100%2C78.534031413613&w=1200"
     },
     {
       "bucket": "Profile/tribute",
       "title": "The Enormous Life of Anthony Bourdain, According to Those Who Knew Him",
       "publication": "GQ",
-      "url": "https://www.gq.com/story/anthony-bourdain-men-of-the-year-tribute"
-    },
-    {
-      "bucket": "Obit/essay",
-      "title": "Remembering Anthony Bourdain",
-      "publication": "The Atlantic",
-      "url": "https://www.theatlantic.com/entertainment/archive/2018/06/remembering-anthony-bourdain/562388/"
+      "url": "https://www.gq.com/story/anthony-bourdain-men-of-the-year-tribute",
+      "image_url": "https://media.gq.com/photos/5bf47321304e48274b12579a/16:9/w_1280,c_limit/Anthony%20Bourdain-The%20Last%20Curious%20Man-GQ-December-120118-06.jpg"
     },
     {
       "bucket": "Origin story",
       "title": "How Anthony Bourdain Became an Instant Sensation",
       "publication": "Rolling Stone",
-      "url": "https://www.rollingstone.com/culture/culture-features/anthony-bourdain-chef-author-sensation-1234615054/"
+      "url": "https://www.rollingstone.com/culture/culture-features/anthony-bourdain-chef-author-sensation-1234615054/",
+      "image_url": "https://www.rollingstone.com/wp-content/uploads/2022/10/anthony-bourdain-excerpt-h_10.01141729.jpg?crop=0px%2C0px%2C1800px%2C1014px&resize=1600%2C900"
     },
     {
       "bucket": "Excerpt/oral bio",
       "title": "Anthony Bourdain’s Longtime Director and Producer Remembers Him",
       "publication": "Vanity Fair",
-      "url": "https://www.vanityfair.com/style/2021/09/anthony-bourdain-director-producer-exclusive-excerpt"
-    },
-    {
-      "bucket": "Interview/profile",
-      "title": "Anthony Bourdain: The Thrillist Interview",
-      "publication": "Thrillist",
-      "url": "https://www.thrillist.com/entertainment/nation/anthony-bourdain-interview-appetites-cookbook"
-    },
-    {
-      "bucket": "Tribute/legacy",
-      "title": "Anthony Bourdain and the Wisdom of Talking to Strangers",
-      "publication": "Thrillist",
-      "url": "https://www.thrillist.com/eat/nation/remembering-anthony-bourdain"
-    },
-    {
-      "bucket": "Interview",
-      "title": "Anthony Bourdain’s LA: A Q&A With a Legend",
-      "publication": "Thrillist",
-      "url": "https://www.thrillist.com/eat/los-angeles/anthony-bourdain-los-angeles-interview"
-    },
-    {
-      "bucket": "Legacy essay",
-      "title": "Anthony Bourdain’s Crusade for Fine-Dining Democracy",
-      "publication": "Grub Street",
-      "url": "https://www.grubstreet.com/2018/06/anthony-bourdain-restaurant-democracy-legacy.html"
+      "url": "https://www.vanityfair.com/style/2021/09/anthony-bourdain-director-producer-exclusive-excerpt",
+      "image_url": "https://media.vanityfair.com/photos/6142065d8801f831aa17f99d/16:9/w_1280,c_limit/Anthony-Bourdain-filming-bts-Libya-2013-tout-lede.jpg"
     },
     {
       "bucket": "Legacy essay",
       "title": "How Anthony Bourdain Forever Changed Food Writing",
       "publication": "Grub Street",
-      "url": "https://www.grubstreet.com/2018/06/anthony-bourdain-food-writing-legacy.html"
+      "url": "https://www.grubstreet.com/2018/06/anthony-bourdain-food-writing-legacy.html",
+      "image_url": "https://pyxis.nymag.com/v1/imgs/99c/ce0/a01acfa4b346ede9ed9872c1ae5ac4cc94-08-anthony-bourdain-2.1x.rsocial.w1200.jpg"
     },
     {
       "bucket": "Essay",
       "title": "Anthony Bourdain, Addiction, and Hoping for a Better Life",
       "publication": "Grub Street",
-      "url": "https://www.grubstreet.com/2019/06/anthony-bourdain-addiction.html"
+      "url": "https://www.grubstreet.com/2019/06/anthony-bourdain-addiction.html",
+      "image_url": "https://pyxis.nymag.com/v1/imgs/62f/101/c0da5f2c1286c7220b251954e683dbf242-05-anthony-bourdain.1x.rsocial.w1200.jpg"
     },
     {
       "bucket": "Documentary interview",
       "title": "How Do You Tell the Story of Anthony Bourdain?",
       "publication": "Grub Street",
-      "url": "https://www.grubstreet.com/2021/07/director-morgan-neville-roadrunner-anthony-bourdain-documentary.html"
+      "url": "https://www.grubstreet.com/2021/07/director-morgan-neville-roadrunner-anthony-bourdain-documentary.html",
+      "image_url": "https://pyxis.nymag.com/v1/imgs/fe2/46a/0aadda4369acb624aaed4510532d8748a5-GRUB-MORGAN-FNL-1675-2.1x.rsocial.w1200.jpg"
     },
     {
       "bucket": "Media/brand essay",
       "title": "The Feeding Tube: The Anthony Bourdain Brand",
       "publication": "Grub Street",
-      "url": "https://www.grubstreet.com/2012/04/the-appeal-of-anthony-bourdain.html"
-    },
-    {
-      "bucket": "Interview",
-      "title": "Anthony Bourdain Thinks You’re Crazy for Eating Airplane Food",
-      "publication": "Bon Appétit",
-      "url": "https://www.bonappetit.com/people/celebrities/article/anthony-bourdain-parts-unknown"
+      "url": "https://www.grubstreet.com/2012/04/the-appeal-of-anthony-bourdain.html",
+      "image_url": "https://pyxis.nymag.com/v1/imgs/818/65a/a3fa43389510d50c822b8e19f6cd20e4ae-05-anthonybourdain-1.1x.rsocial.w1200.jpg"
     },
     {
       "bucket": "Personal tribute",
       "title": "Chef Angela Dimayuga on Her Last Conversation with Anthony Bourdain",
       "publication": "Bon Appétit",
-      "url": "https://www.bonappetit.com/story/angela-dimayuga-anthony-bourdain"
-    },
-    {
-      "bucket": "Oral bio excerpt",
-      "title": "“It’s Not Often That You Meet People Who Are Funny, Clever, and Kind. And Anthony Was”",
-      "publication": "Bon Appétit",
-      "url": "https://www.bonappetit.com/story/bourdain-the-definitive-oral-biography"
-    },
-    {
-      "bucket": "Photo/essay archive",
-      "title": "Anthony Bourdain’s Childhood Photos",
-      "publication": "Bon Appétit",
-      "url": "https://www.bonappetit.com/gallery/anthony-bourdain-childhood-photos"
-    },
-    {
-      "bucket": "Book/comic article",
-      "title": "Anthony Bourdain’s “Hungry Ghosts”",
-      "publication": "Eater",
-      "url": "https://www.eater.com/2018/10/3/17929834/anthony-bourdains-hungry-ghosts-comic-book"
-    },
-    {
-      "bucket": "Book review",
-      "title": "Bourdain oral biography review",
-      "publication": "Washington Post",
-      "url": "https://www.washingtonpost.com/food/2021/09/30/bourdain-oral-biography-review/"
-    },
-    {
-      "bucket": "Book/interview",
-      "title": "“We were all grieving”: Laurie Woolever on compiling Bourdain’s travel book",
-      "publication": "Washington Post",
-      "url": "https://www.washingtonpost.com/food/2021/04/21/bourdain-travel-book/"
+      "url": "https://www.bonappetit.com/story/angela-dimayuga-anthony-bourdain",
+      "image_url": "https://assets.bonappetit.com/photos/5b1e91299731de29fe912127/16:9/w_1280,c_limit/bourdain.jpg"
     },
     {
       "bucket": "Literary essay",
       "title": "Don’t discount “Typhoid Mary”",
       "publication": "Washington Post",
-      "url": "https://www.washingtonpost.com/news/food/wp/2019/07/30/when-listing-anthony-bourdains-greatest-literary-hits-dont-discount-typhoid-mary/"
-    },
-    {
-      "bucket": "Personal/family",
-      "title": "Anthony Bourdain: My family values",
-      "publication": "The Guardian",
-      "url": "https://www.theguardian.com/lifeandstyle/2013/sep/27/anthony-bourdain-parts-unknown-family-values"
+      "url": "https://www.washingtonpost.com/news/food/wp/2019/07/30/when-listing-anthony-bourdains-greatest-literary-hits-dont-discount-typhoid-mary/",
+      "image_url": "https://www.washingtonpost.com/wp-apps/imrs.php?src=https://www.washingtonpost.com/news/food/wp-content/uploads/sites/6/2018/06/anthony-bourdain-legacy4.jpg&w=1440"
     },
     {
       "bucket": "Books/legacy",
       "title": "Books were good to Anthony Bourdain — but TV was even better",
       "publication": "Los Angeles Times",
-      "url": "https://www.latimes.com/books/la-et-jc-bourdain-books-20180608-story.html"
-    },
-    {
-      "bucket": "Interview",
-      "title": "Anthony Bourdain dishes on “The Layover” and life as a TV foodie",
-      "publication": "Los Angeles Times",
-      "url": "https://www.latimes.com/archives/blogs/show-tracker/story/2011-11-23/anthony-bourdain-dishes-on-the-layover-and-life-as-a-tv-foodie"
-    },
-    {
-      "bucket": "Memorial statement",
-      "title": "Eric Ripert Speaks Out After Finding Anthony Bourdain Dead",
-      "publication": "Time",
-      "url": "https://time.com/5306636/eric-ripert-statement-anthony-bourdain-death/"
-    },
-    {
-      "bucket": "Personal memoir/Bourdain-adjacent",
-      "title": "Laurie Woolever on food, addiction, and working with Anthony Bourdain",
-      "publication": "The Guardian",
-      "url": "https://www.theguardian.com/food/2025/apr/06/working-with-nys-hottest-chefs-took-its-toll-on-laurie-woolever-but-nothing-prepared-her-for-anthony-bourdains-death"
+      "url": "https://www.latimes.com/books/la-et-jc-bourdain-books-20180608-story.html",
+      "image_url": "https://california-times-brightspot.s3.amazonaws.com/15/c3/5fd68ebfb99184d511eeba674462/la-1528498461-kovvnscut6-snap-image"
     }
   ]
 }

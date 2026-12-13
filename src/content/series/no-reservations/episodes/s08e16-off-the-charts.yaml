@@ -12,9 +12,9 @@ media_type: tv-video
 relation_to_bourdain: featured
 contributors:
   - anthony-bourdain
-date: null
-date_precision: unknown
-summary: A catalogue-listed compilation returns to unusual, extreme, and hard-to-rank moments from the series; its original air date remains unverified.
+date: "2012-10-22"
+date_precision: day
+summary: Bourdain looks back on Day of the Dead celebrations, a Halloween party and a trip to Iraq.
 tags:
   - food-media
   - compilation
@@ -24,7 +24,7 @@ places: []
 sources:
   - no-reservations-tvdb
 related: []
-status: partial
+status: confirmed
 identifiers:
   tmdb: "tv:4533:s8:e16"
 availability:

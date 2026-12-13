@@ -6,10 +6,11 @@ media_type: book-print
 relation_to_bourdain: authored
 creator:
   - anthony-bourdain
-date: "2004-06-19"
-date_precision: day
-summary: Bourdain crime novel about a club-scene enforcer, a cook, and a botched robbery.
-image_url: https://images-us.bookshop.org/ingram/9781582344096.jpg
+date: "2003"
+date_precision: year
+summary: Canongate published Bobby Gold in London in 2002. Bloomsbury published the first American edition as The Bobby Gold Stories in 2003.
+image_url: https://res.cloudinary.com/bloomsbury-atlas/image/upload/w_1000%2Cc_scale%2Cdpr_1/jackets/9781582342337.jpg
+jacket: { imprint: Bloomsbury, isbn: "9781582342337", source: "https://lccn.loc.gov/2003041882" }
 tags:
   - fiction
   - crime

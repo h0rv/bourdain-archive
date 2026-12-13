@@ -1,0 +1,16 @@
+id: coco-pazzo-teatro
+title: Executive chef, Coco Pazzo Teatro
+type: life-event
+record_type: event
+media_type: life-event
+relation_to_bourdain: featured
+date: "1996"
+date_precision: year
+summary: Bourdain worked as executive chef at Coco Pazzo Teatro in Manhattan in the summer of 1996.
+tags: [life, kitchens]
+people: [anthony-bourdain]
+places: [new-york-city]
+image_url: https://www.ciachef.edu/wp-content/uploads/2024/06/profile_bourdain.jpg
+sources: [newsmakers-career, cia-bourdain-bio]
+related: [kitchen-confidential]
+status: confirmed

@@ -1,7 +1,17 @@
 ---
 import 'maplibre-gl/dist/maplibre-gl.css';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { getCollection } from 'astro:content';
+import { entryHref } from '../../lib/content';
 import { withBase } from '../../lib/site';
+
+// Broadcasters disagree on season numbering. Use only unique show/title matches.
+const episodes = await getCollection('series', ({data}) => data.type === 'episode');
+const episodeLinks = new Map<string, string | null>();
+for (const {data} of episodes) {
+  const key = `${data.show}:${data.title}`.toLowerCase();
+  episodeLinks.set(key, episodeLinks.has(key) ? null : entryHref('series', data.id));
+}
 
 const mapDataUrl = withBase('/archive/derived/travel-places.json');
 const mapWorkerUrl = withBase('/vendor/maplibre/maplibre-gl-worker.js');
@@ -14,38 +24,30 @@ const mapWorkerUrl = withBase('/vendor/maplibre/maplibre-gl-worker.js');
   <div class="places-map-page" data-url={mapDataUrl} data-worker-url={mapWorkerUrl}>
     <h1 class="sr-only">Places visited by Anthony Bourdain</h1>
 
+    <script type="application/json" is:inline id="episode-links" set:html={JSON.stringify(Object.fromEntries(episodeLinks)).replaceAll('<', '\\u003c')} />
     <aside class="map-panel" aria-label="Place search">
       <div class="map-panel-head">
-        <div class="map-panel-title">
-          <span class="map-panel-label">Places</span>
-          <button
-            id="panel-toggle"
-            class="panel-toggle"
-            type="button"
-            aria-controls="map-results-wrap"
-            aria-expanded="true"
-          >
-            Hide list
-          </button>
-        </div>
 
         <label class="sr-only" for="place-search">Find a place or episode</label>
         <input
           id="place-search"
           class="place-search"
           type="search"
-          placeholder="Find a place or episode"
+          placeholder="Place or episode"
+          enterkeyhint="search"
           autocomplete="off"
           spellcheck="false"
         />
 
+        <button id="reset" type="button">Reset</button>
         <div class="map-actions">
-          <button id="search-area" type="button">Show places on map</button>
-          <button id="reset" type="button">Reset</button>
+          <button id="search-area" type="button">Search this area</button>
+          <button id="panel-toggle" class="panel-toggle" type="button" aria-controls="map-results-wrap" aria-expanded="true">Hide list</button>
         </div>
       </div>
-
+      <div id="map-selection" aria-live="polite"></div>
       <div id="map-results-wrap" class="map-results-wrap">
+        <p id="no-places" role="status" hidden>No matches.</p>
         <ol id="results" class="map-results" aria-label="Places"></ol>
       </div>
     </aside>
@@ -53,7 +55,7 @@ const mapWorkerUrl = withBase('/vendor/maplibre/maplibre-gl-worker.js');
     <div class="map-view">
       <div id="map" role="region" aria-label="Interactive map of places visited"></div>
       <p id="map-error" class="map-error" hidden>
-        The map could not load. You can still use the place list.
+        Map unavailable. <a href={withBase('/places/')}>Places</a>
       </p>
     </div>
   </div>
@@ -67,7 +69,7 @@ const mapWorkerUrl = withBase('/vendor/maplibre/maplibre-gl-worker.js');
 
   <style is:global>
     body:has(.places-map-page) {
-      overflow: hidden;
+      padding-bottom: 0;
     }
 
     body:has(.places-map-page) .site-main {
@@ -78,18 +80,14 @@ const mapWorkerUrl = withBase('/vendor/maplibre/maplibre-gl-worker.js');
       margin: 0;
     }
 
-    body:has(.places-map-page) .site-footer {
-      display: none;
-    }
-
     .places-map-page {
       --panel-width: 17.5rem;
       display: grid;
       grid-template-columns: var(--panel-width) minmax(0, 1fr);
       width: 100%;
-      height: calc(100dvh - var(--map-header-height, 5.3rem));
-      min-height: 32rem;
-      background: #e7e1d5;
+      height: calc(var(--map-viewport, 100dvh) - var(--map-header-height, 5.3rem));
+      min-height: 15rem;
+      background: var(--bg);
       overflow: hidden;
     }
 
@@ -100,35 +98,26 @@ const mapWorkerUrl = withBase('/vendor/maplibre/maplibre-gl-worker.js');
       min-width: 0;
       min-height: 0;
       flex-direction: column;
+      padding-right: 1.5rem;
       background: var(--bg);
-      border-right: 1px solid var(--rule);
     }
 
     .map-panel-head {
       display: grid;
-      gap: 0.65rem;
-      padding: 0.8rem;
-      border-bottom: 1px solid var(--rule);
-      background: var(--bg);
+      grid-template-columns: minmax(0, 1fr) auto;
+      column-gap: 1rem;
+      padding-top: .25rem;
     }
 
-    .map-panel-title,
     .map-actions {
+      grid-column: 1 / -1;
       display: flex;
       gap: 0.5rem;
       align-items: center;
       justify-content: space-between;
     }
 
-    .map-panel-label {
-      color: var(--muted);
-      font-family: var(--mono);
-      font-size: 0.66rem;
-      font-weight: 600;
-      letter-spacing: 0.04em;
-      text-transform: uppercase;
-    }
-
+    #map-selection,
     .panel-toggle {
       display: none;
     }
@@ -139,10 +128,10 @@ const mapWorkerUrl = withBase('/vendor/maplibre/maplibre-gl-worker.js');
       min-height: 2.65rem;
       padding: 0.6rem 0.7rem;
       color: var(--ink);
-      background: #fffdf8;
-      border: 1px solid var(--rule-strong);
+      background: #f6f6f6;
+      border: 0;
       border-radius: 0;
-      font: 0.85rem/1.3 var(--sans);
+      font: 1rem/1.3 var(--sans);
     }
 
     .place-search::placeholder {
@@ -154,33 +143,26 @@ const mapWorkerUrl = withBase('/vendor/maplibre/maplibre-gl-worker.js');
       outline-offset: 1px;
     }
 
-    .map-actions button,
-    .panel-toggle {
-      min-height: 2rem;
-      padding: 0.35rem 0;
+    .map-panel-head button {
+      min-height: 2.75rem;
+      min-width: 2.75rem;
+      padding: 0;
       color: var(--ink);
       background: transparent;
       border: 0;
-      border-bottom: 1px solid var(--rule-strong);
-      font-family: var(--mono);
-      font-size: 0.62rem;
-      font-weight: 600;
-      letter-spacing: 0.03em;
-      text-transform: uppercase;
+      font: 400 .9rem/1.3 var(--sans);
       cursor: pointer;
     }
-
-    .map-actions button:hover,
-    .panel-toggle:hover {
-      color: var(--accent);
-      border-bottom-color: var(--accent);
-    }
+    .map-panel-head button:hover { color: var(--accent); }
+    #reset { text-align: right; }
 
     .map-results-wrap {
       min-height: 0;
       flex: 1;
       overflow: hidden;
     }
+
+    #no-places { margin: .8rem; font-size: .9rem; }
 
     .map-results {
       height: 100%;
@@ -195,11 +177,10 @@ const mapWorkerUrl = withBase('/vendor/maplibre/maplibre-gl-worker.js');
     .map-result-button {
       display: block;
       width: 100%;
-      padding: 0.7rem 0.8rem 0.75rem;
+      padding: .65rem .3rem .65rem 0;
       color: var(--ink);
       background: transparent;
       border: 0;
-      border-bottom: 1px solid var(--rule);
       font: inherit;
       text-align: left;
       cursor: pointer;
@@ -207,41 +188,27 @@ const mapWorkerUrl = withBase('/vendor/maplibre/maplibre-gl-worker.js');
 
     .map-result-button:hover,
     .map-result-button:focus-visible {
-      background: #f4eee2;
-      outline: none;
+      background: #f6f6f6;
     }
 
     .map-results li.is-active .map-result-button {
-      color: #fffdf8;
-      background: var(--ink);
+      color: var(--accent);
     }
 
     .place-title,
     .place-meta {
       display: block;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      overflow-wrap: anywhere;
     }
-
-    .place-title {
-      font-family: var(--sans);
-      font-size: 0.86rem;
-      font-weight: 700;
-      line-height: 1.25;
-      white-space: nowrap;
-    }
-
+    .place-title { font: 500 .97rem/1.25 var(--sans); }
     .place-meta {
-      margin-top: 0.2rem;
+      margin-top: .18rem;
       color: var(--muted);
-      font-family: var(--sans);
-      font-size: 0.7rem;
-      line-height: 1.35;
-      white-space: nowrap;
+      font: 400 .81rem/1.4 var(--sans);
     }
 
     .map-results li.is-active .place-meta {
-      color: #d9d0c1;
+      color: var(--accent);
     }
 
     .map-view,
@@ -267,9 +234,9 @@ const mapWorkerUrl = withBase('/vendor/maplibre/maplibre-gl-worker.js');
 
     .maplibregl-ctrl-group,
     .maplibregl-popup-content {
-      border: 1px solid rgba(17, 16, 14, 0.16);
+      border: 0;
       border-radius: 0;
-      box-shadow: 0 2px 10px rgba(17, 16, 14, 0.12);
+      box-shadow: none;
     }
 
     .maplibregl-popup-content {
@@ -292,17 +259,14 @@ const mapWorkerUrl = withBase('/vendor/maplibre/maplibre-gl-worker.js');
       margin-top: 0.3rem;
       color: var(--muted);
       font-family: var(--sans);
-      font-size: 0.72rem;
+      font-size: .83rem;
       line-height: 1.4;
     }
 
     .map-popup-link {
       display: inline-block;
-      margin-top: 0.55rem;
-      font-family: var(--mono);
-      font-size: 0.62rem;
-      font-weight: 600;
-      text-transform: uppercase;
+      padding-block: .55rem;
+      font: .88rem/1.4 var(--sans);
     }
 
     .maplibregl-ctrl-attrib {
@@ -320,8 +284,7 @@ const mapWorkerUrl = withBase('/vendor/maplibre/maplibre-gl-worker.js');
       padding: 0.6rem 0.8rem;
       margin: 0;
       color: var(--ink);
-      background: #fffdf8;
-      border: 1px solid var(--rule-strong);
+      background: var(--bg);
       font-family: var(--sans);
       font-size: 0.78rem;
       transform: translateX(-50%);
@@ -331,48 +294,33 @@ const mapWorkerUrl = withBase('/vendor/maplibre/maplibre-gl-worker.js');
       padding: 1rem;
     }
 
+    .places-map-page.list-only { display: block; }
+    .places-map-page.list-only .map-panel { height: 100%; padding: 0; }
+    .list-only .map-view, .list-only .map-actions { display: none; }
+    .list-only #map-selection:not(:empty) { display: block; padding: 1rem 0; }
+
     @media (max-width: 760px) {
+      body:has(.places-map-page) > header { margin-bottom: 1rem; }
       .places-map-page {
-        position: relative;
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 1fr) auto;
+        padding-bottom: env(safe-area-inset-bottom);
+        container-type: size;
+      }
+      .map-view { grid-row: 1; min-height: 0; }
+      .map-panel { height: clamp(12rem, 46cqh, 23rem); padding: 0; }
+      .map-panel-head { padding-top: .75rem; }
+      .panel-toggle { display: inline-block; }
+      .map-panel.is-collapsed { height: auto; }
+      .map-panel.is-collapsed .map-results-wrap { display: none; }
+      .map-panel.is-collapsed #map-selection:not(:empty) {
         display: block;
-        min-height: 30rem;
+        max-height: 8rem;
+        overflow-y: auto;
+        padding-bottom: .4rem;
       }
-
-      .map-view {
-        position: absolute;
-        inset: 0;
-      }
-
-      .map-panel {
-        position: absolute;
-        inset: auto 0 0;
-        z-index: 6;
-        max-height: min(42dvh, 23rem);
-        border-top: 1px solid var(--rule-strong);
-        border-right: 0;
-      }
-
-      .map-panel-head {
-        padding: 0.65rem 0.75rem;
-      }
-
-      .panel-toggle {
-        display: inline-block;
-      }
-
-      .map-panel.is-collapsed .map-panel-head {
-        grid-template-columns: 1fr;
-      }
-
-      .map-panel.is-collapsed .place-search,
-      .map-panel.is-collapsed .map-actions,
-      .map-panel.is-collapsed .map-results-wrap {
-        display: none;
-      }
-
-      .maplibregl-ctrl-bottom-right {
-        bottom: 3.2rem;
-      }
+      .maplibregl-ctrl-group button { width: 2.75rem; height: 2.75rem; }
+      .map-popup-link { min-height: 2.75rem; }
     }
   </style>
 
@@ -394,6 +342,9 @@ const mapWorkerUrl = withBase('/vendor/maplibre/maplibre-gl-worker.js');
       source_url?: string | null;
     };
 
+    const mobile = window.matchMedia('(max-width: 760px)');
+    const selection = document.querySelector<HTMLElement>('#map-selection')!;
+    const episodeLinks: Record<string, string | null> = JSON.parse(document.querySelector('#episode-links')!.textContent!);
     const shell = document.querySelector<HTMLElement>('.places-map-page');
     const panel = document.querySelector<HTMLElement>('.map-panel');
     const resultsEl = document.querySelector<HTMLOListElement>('#results');
@@ -412,34 +363,54 @@ const mapWorkerUrl = withBase('/vendor/maplibre/maplibre-gl-worker.js');
     let mapReady = false;
 
     function setPageHeight() {
-      const headerHeight = document.querySelector('body > header')?.getBoundingClientRect().height ?? 0;
+      const headerHeight = shell?.offsetTop ?? 0;
+      const height = window.visualViewport?.height ?? window.innerHeight;
+      shell?.style.setProperty('--map-viewport', `${height}px`);
       document.documentElement.style.setProperty('--map-header-height', `${headerHeight}px`);
     }
 
     setPageHeight();
     window.addEventListener('resize', setPageHeight, { passive: true });
+    window.visualViewport?.addEventListener('resize', setPageHeight, { passive: true });
 
     if (workerUrl) maplibregl.setWorkerUrl(workerUrl);
 
-    const map = new maplibregl.Map({
-      container: 'map',
-      style: 'https://tiles.openfreemap.org/styles/positron',
-      center: [10, 18],
-      zoom: 1.35,
-      minZoom: 1,
-      maxZoom: 15,
-      renderWorldCopies: false,
-      attributionControl: { compact: true },
-      transformRequest: (url, resourceType) => {
-        if (resourceType === 'Glyphs' && url.startsWith('https://tiles.openfreemap.org/fonts/')) {
-          const range = url.slice(url.lastIndexOf('/') + 1);
-          return { url: `https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/${range}` };
-        }
-        return { url };
-      },
-    });
+    function overviewZoom() {
+      const width = document.getElementById('map')!.clientWidth;
+      return Math.max(0, Math.min(1.35, Math.log2(width / 512)));
+    }
 
-    map.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
+    function createMap() {
+      // Avoid leaving MapLibre resize observers attached to a failed GL context.
+      const gl = document.createElement('canvas').getContext('webgl2');
+      if (!gl) return null;
+      gl.getExtension('WEBGL_lose_context')?.loseContext();
+      try {
+        return new maplibregl.Map({
+          container: 'map',
+          style: 'https://tiles.openfreemap.org/styles/positron',
+          center: [10, 18],
+          zoom: overviewZoom(),
+          minZoom: 0,
+          maxZoom: 15,
+          renderWorldCopies: false,
+          attributionControl: { compact: true },
+          transformRequest: (url, resourceType) => {
+            if (resourceType === 'Glyphs' && url.startsWith('https://tiles.openfreemap.org/fonts/')) {
+              const range = url.slice(url.lastIndexOf('/') + 1);
+              return { url: `https://tiles.openfreemap.org/fonts/Noto%20Sans%20Regular/${range}` };
+            }
+            return { url };
+          },
+        });
+      } catch {
+        return null;
+      }
+    }
+
+    const map = createMap();
+    if (!map) shell?.classList.add('list-only');
+    map?.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
 
     function placeLabel(place: PlaceRecord) {
       const area = place.state ? `${place.city}, ${place.state}` : place.city;
@@ -480,6 +451,8 @@ const mapWorkerUrl = withBase('/vendor/maplibre/maplibre-gl-worker.js');
       }
     }
 
+    const activePopup = new maplibregl.Popup({ closeButton: true, maxWidth: '17rem', offset: 10 });
+
     function showPopup(place: PlaceRecord) {
       const popup = document.createElement('div');
       const title = document.createElement('strong');
@@ -490,16 +463,16 @@ const mapWorkerUrl = withBase('/vendor/maplibre/maplibre-gl-worker.js');
       meta.textContent = episodeLabel(place);
       popup.append(title, meta);
 
-      if (place.source_url) {
+      const internal = episodeLinks[`${place.show}:${place.title}`.toLowerCase()];
+      const href = internal || place.source_url;
+      if (href) {
         try {
-          const url = new URL(place.source_url);
+          const url = new URL(href, location.origin);
           if (url.protocol === 'https:' || url.protocol === 'http:') {
             const link = document.createElement('a');
             link.className = 'map-popup-link';
             link.href = url.href;
-            link.target = '_blank';
-            link.rel = 'noopener noreferrer';
-            link.textContent = 'Episode page';
+            link.textContent = internal ? 'Episode' : 'Source';
             popup.append(link);
           }
         } catch {
@@ -507,14 +480,25 @@ const mapWorkerUrl = withBase('/vendor/maplibre/maplibre-gl-worker.js');
         }
       }
 
-      new maplibregl.Popup({ closeButton: true, maxWidth: '17rem', offset: 10 })
-        .setLngLat([place.longitude, place.latitude])
-        .setDOMContent(popup)
-        .addTo(map);
+      activePopup.remove();
+      if (!map) {
+        selection.replaceChildren(popup);
+      } else if (mobile.matches) {
+        selection.replaceChildren(popup);
+        setPanelCollapsed(true);
+      } else {
+        activePopup.setLngLat([place.longitude, place.latitude]).setDOMContent(popup).addTo(map);
+      }
     }
 
     function renderList(items: PlaceRecord[]) {
       if (!resultsEl) return;
+      if (activeId === null) {
+        activePopup.remove();
+        selection.replaceChildren();
+      }
+      const empty = document.querySelector<HTMLElement>('#no-places');
+      if (empty) empty.hidden = items.length !== 0;
       const fragment = document.createDocumentFragment();
       items.forEach((place) => {
         const item = document.createElement('li');
@@ -532,23 +516,25 @@ const mapWorkerUrl = withBase('/vendor/maplibre/maplibre-gl-worker.js');
         meta.textContent = episodeLabel(place);
         button.append(title, meta);
         button.addEventListener('click', () => {
+          searchEl?.blur();
           selectListItem(place._id);
-          map.flyTo({
+          showPopup(place);
+          map?.flyTo({
             center: [place.longitude, place.latitude],
             zoom: Math.max(map.getZoom(), 6),
             duration: reduceMotion ? 0 : 750,
           });
-          showPopup(place);
-          if (window.innerWidth <= 760) setPanelCollapsed(true);
+          if (map && mobile.matches) panelToggle?.focus({preventScroll: true});
         });
         item.append(button);
         fragment.append(item);
       });
       resultsEl.replaceChildren(fragment);
+      resultsEl.scrollTop = 0;
     }
 
     function updateMapSource(items: PlaceRecord[]) {
-      if (!mapReady) return;
+      if (!map || !mapReady) return;
       const source = map.getSource('places') as maplibregl.GeoJSONSource | undefined;
       source?.setData(toGeoJSON(items));
     }
@@ -580,13 +566,20 @@ const mapWorkerUrl = withBase('/vendor/maplibre/maplibre-gl-worker.js');
     function setPanelCollapsed(collapsed: boolean) {
       if (!panel || !panelToggle) return;
       panel.classList.toggle('is-collapsed', collapsed);
-      panelToggle.textContent = collapsed ? 'Show list' : 'Hide list';
+      panelToggle.textContent = collapsed ? (selection.childElementCount ? 'Back to list' : 'Show list') : 'Hide list';
       panelToggle.setAttribute('aria-expanded', String(!collapsed));
-      window.setTimeout(() => map.resize(), 0);
+      map?.resize();
     }
 
-    map.on('load', () => {
+    mobile.addEventListener('change', () => {
+      activePopup.remove();
+      selection.replaceChildren();
+      setPanelCollapsed(false);
+    });
+
+    map?.on('load', () => {
       mapReady = true;
+      if (errorEl) errorEl.hidden = true;
       map.addSource('places', {
         type: 'geojson',
         data: toGeoJSON(visiblePlaces),
@@ -651,6 +644,7 @@ const mapWorkerUrl = withBase('/vendor/maplibre/maplibre-gl-worker.js');
         if (!place) return;
         selectListItem(id, true);
         showPopup(place);
+        if (mobile.matches) map.easeTo({center: [place.longitude, place.latitude], duration: reduceMotion ? 0 : 300});
       });
 
       ['place-clusters', 'place-points'].forEach((layer) => {
@@ -663,8 +657,8 @@ const mapWorkerUrl = withBase('/vendor/maplibre/maplibre-gl-worker.js');
       });
     });
 
-    map.on('error', (event) => {
-      if (event.error && errorEl) errorEl.hidden = false;
+    map?.on('error', (event) => {
+      if (!mapReady && event.error && errorEl) errorEl.hidden = false;
     });
 
     async function loadPlaces() {
@@ -687,19 +681,23 @@ const mapWorkerUrl = withBase('/vendor/maplibre/maplibre-gl-worker.js');
             return true;
           })
           .map((place, index) => ({ ...place, _id: index }));
-        visiblePlaces = allPlaces;
-        renderList(visiblePlaces);
-        updateMapSource(visiblePlaces);
+        applyTextFilter();
       } catch (error) {
         console.error('Place data failed to load.', error);
         if (errorEl) errorEl.hidden = false;
       }
     }
 
+    searchEl?.addEventListener('focus', () => setPanelCollapsed(false));
     searchEl?.addEventListener('input', applyTextFilter);
+    searchEl?.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') searchEl.blur();
+    });
 
     searchAreaButton?.addEventListener('click', () => {
+      if (!map) return;
       const bounds = map.getBounds();
+      setPanelCollapsed(false);
       const query = searchEl?.value.trim() ?? '';
       visiblePlaces = allPlaces.filter(
         (place) =>
@@ -712,11 +710,9 @@ const mapWorkerUrl = withBase('/vendor/maplibre/maplibre-gl-worker.js');
 
     resetButton?.addEventListener('click', () => {
       if (searchEl) searchEl.value = '';
-      visiblePlaces = allPlaces;
-      activeId = null;
-      renderList(visiblePlaces);
-      updateMapSource(visiblePlaces);
-      map.flyTo({ center: [10, 18], zoom: 1.35, duration: reduceMotion ? 0 : 650 });
+      setPanelCollapsed(false);
+      applyTextFilter();
+      map?.flyTo({ center: [10, 18], zoom: overviewZoom(), duration: reduceMotion ? 0 : 650 });
     });
 
     panelToggle?.addEventListener('click', () => {

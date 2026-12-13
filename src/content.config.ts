@@ -118,6 +118,13 @@ export const collections = {
   works: defineCollection({
     loader: contentFiles("works"),
     schema: commonEntrySchema.extend({
+      jacket: z
+        .object({
+          imprint: z.string(),
+          isbn: z.string().regex(/^\d{13}$/),
+          source: z.url(),
+        })
+        .optional(),
       type: z.enum(["book", "article", "essay", "field-note", "comic", "film", "short-story"]),
     }),
   }),

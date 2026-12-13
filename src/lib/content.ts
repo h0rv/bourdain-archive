@@ -251,6 +251,7 @@ export function entryTitle(entry: any): string {
 }
 
 export function entryHref(collection: string, id: string): string {
+  if (collection === "events") return withBase(`/#event-${id}`);
   const path = collectionPaths[collection] ?? collection;
   return withBase(`/${path}/${id}/`);
 }

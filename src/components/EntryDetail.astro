@@ -3,7 +3,6 @@ import linkPreviewCache from '../../archive/derived/link-previews.json';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import {
   availabilityBadges,
-  bourdainRelationLabel,
   entryHref,
   entryTitle,
   formatDate,
@@ -40,7 +39,6 @@ const {
 } = Astro.props;
 const data = entry.data;
 const title = entryTitle(entry);
-const relationLabel = bourdainRelationLabel(data.relation_to_bourdain, collection);
 const displayStatus = visibleStatus(data.status);
 const noindex = data.status !== 'confirmed' && data.status !== 'partial';
 
@@ -188,7 +186,11 @@ const hasRecordDetails =
             fetchpriority="high"
             decoding="async"
           />
-          {imageAttribution ? (
+          {data.jacket ? (
+            <figcaption>
+              <a href={data.jacket.source} title={`ISBN ${data.jacket.isbn}`}>{data.jacket.imprint}, first US edition</a>
+            </figcaption>
+          ) : imageAttribution ? (
             <figcaption>
               {imageAttribution.artist && <span>{imageAttribution.artist}</span>}
               {imageAttribution.license && <span>, {imageAttribution.license}</span>}
@@ -212,7 +214,6 @@ const hasRecordDetails =
       )}
 
       <div class="entry-hero-copy">
-        <p class="entry-taxonomy">{relationLabel}</p>
         <h1 class="page-title entry-title">{title}</h1>
         <p class="entry-byline">
           {data.type === 'episode' && parentEntry ? (

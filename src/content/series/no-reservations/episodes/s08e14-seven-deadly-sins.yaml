@@ -12,9 +12,9 @@ media_type: tv-video
 relation_to_bourdain: featured
 contributors:
   - anthony-bourdain
-date: null
-date_precision: unknown
-summary: A catalogue-listed compilation organizes earlier scenes of appetite, anger, envy, pride, and excess around the traditional seven deadly sins.
+date: "2012-10-08"
+date_precision: day
+summary: Bourdain revisits scenes from earlier episodes through the seven deadly sins.
 tags:
   - food-media
   - compilation
@@ -24,7 +24,7 @@ places: []
 sources:
   - no-reservations-tvdb
 related: []
-status: partial
+status: confirmed
 identifiers:
   tmdb: "tv:4533:s8:e14"
 availability:

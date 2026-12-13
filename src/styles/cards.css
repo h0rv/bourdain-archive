@@ -39,9 +39,7 @@
   min-height: 1.45rem;
   padding: 0.2rem 0.45rem;
   color: var(--ink);
-  background: var(--wash);
-  font-family: var(--mono);
-  font-size: 0.65rem;
+  font-size: 0.82rem;
   font-weight: 600;
   text-transform: uppercase;
 }
@@ -54,107 +52,6 @@
   padding: 0;
   margin: 0.7rem 0 0;
   list-style: none;
-}
-
-.browse-subsection + .browse-subsection {
-  margin-top: clamp(2rem, 4vw, 3.25rem);
-}
-
-.browse-subsection > h3 {
-  margin: 0 0 1rem;
-  font-family: var(--display);
-  font-size: clamp(1.3rem, 2.5vw, 1.8rem);
-  line-height: 1.1;
-}
-
-.browse-grid {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--card-gap);
-  align-items: stretch;
-  padding: 0;
-  margin: 0;
-  list-style: none;
-}
-
-.browse-grid > li {
-  flex: 0 0 auto;
-  min-width: 0;
-  content-visibility: auto;
-  contain-intrinsic-size: auto 18rem;
-}
-
-.browse-card {
-  display: grid;
-  grid-template-rows: auto auto auto;
-  gap: 0.4rem;
-  align-content: start;
-  color: var(--ink);
-  text-decoration: none;
-}
-
-.browse-card.is-poster-card {
-  width: var(--card-poster-width);
-}
-
-.browse-card.is-still-card {
-  width: var(--card-still-width);
-}
-
-.browse-card-media {
-  display: grid;
-  place-items: center;
-  align-self: start;
-  overflow: hidden;
-  background: color-mix(in srgb, var(--cream) 76%, var(--wash));
-  border: 1px solid var(--rule);
-}
-
-.browse-card-media.is-portrait {
-  aspect-ratio: 2 / 3;
-}
-
-.browse-card-media.is-landscape {
-  aspect-ratio: 16 / 10;
-}
-
-.browse-card-media.is-square {
-  aspect-ratio: 1;
-}
-
-.browse-card-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: contain;
-}
-
-.browse-card-fallback {
-  display: grid;
-  place-items: center;
-  width: 100%;
-  height: 100%;
-  padding: 0.75rem;
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 0.65rem;
-  text-align: center;
-  text-transform: uppercase;
-}
-
-.browse-card > strong {
-  font-family: var(--display);
-  font-size: 1.05rem;
-  font-weight: 650;
-  line-height: 1.15;
-}
-
-.browse-card-meta {
-  color: var(--muted);
-  font-family: var(--mono);
-  font-size: 0.62rem;
-  font-weight: 600;
-  line-height: 1.35;
-  text-transform: uppercase;
 }
 
 .shelf-grid {
@@ -198,8 +95,6 @@
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: color-mix(in srgb, var(--cream) 76%, var(--wash));
-  border: 1px solid var(--rule);
 }
 
 .shelf-card-media.is-portrait {
@@ -221,9 +116,7 @@
   height: 100%;
   padding: 0.75rem;
   color: var(--muted);
-  background: var(--wash);
-  font-family: var(--mono);
-  font-size: 0.66rem;
+  font-size: 0.82rem;
   font-weight: 600;
   text-align: center;
   text-transform: uppercase;
@@ -232,20 +125,16 @@
 .shelf-card-title {
   max-width: 24ch;
   font-family: var(--display);
-  font-size: 1.1rem;
-  font-weight: 650;
+  font-size: 0.95rem;
+  font-weight: 500;
   letter-spacing: -0.015em;
   line-height: 1.15;
 }
 
 .shelf-card-meta {
   color: var(--muted);
-  font-family: var(--mono);
-  font-size: 0.64rem;
-  font-weight: 600;
-  letter-spacing: 0.03em;
+  font-size: 0.8rem;
   line-height: 1.35;
-  text-transform: uppercase;
 }
 
 .editorial-list {
@@ -255,7 +144,6 @@
   padding: 0;
   margin: 0;
   list-style: none;
-  border-top: 1px solid var(--rule);
 }
 
 .editorial-list > li {
@@ -264,7 +152,6 @@
   gap: 1rem;
   align-items: start;
   padding-block: 1.15rem;
-  border-bottom: 1px solid var(--rule);
   content-visibility: auto;
   contain-intrinsic-size: auto 12rem;
 }
@@ -280,7 +167,6 @@
   width: 100%;
   height: auto;
   object-fit: contain;
-  border: 1px solid var(--rule);
 }
 
 .editorial-list-media > span {
@@ -367,7 +253,6 @@
   grid-template-columns: minmax(0, 1fr) auto;
   gap: 0.75rem;
   padding-block: 0.5rem;
-  border-bottom: 1px solid var(--rule);
   font-size: 0.88rem;
 }
 
@@ -421,7 +306,6 @@
   place-items: center;
   align-self: start;
   overflow: hidden;
-  background: var(--wash);
   text-decoration: none;
 }
 
@@ -443,10 +327,10 @@
 .show-catalog-copy h3 {
   margin: 0;
   font-family: var(--display);
-  font-size: clamp(1.7rem, 3vw, 2.5rem);
-  font-weight: 700;
-  letter-spacing: -0.035em;
-  line-height: 0.98;
+  font-size: 1.1rem;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
 }
 
 .show-catalog-copy h2 a,
@@ -470,7 +354,6 @@
   gap: 1.25rem;
   padding-top: 0.75rem;
   margin: 0.9rem 0 0;
-  border-top: 1px solid var(--rule);
 }
 
 .show-counts div {
@@ -497,11 +380,8 @@
   flex-wrap: wrap;
   gap: 0.65rem 1rem;
   align-items: center;
-  margin: 1rem 0 0;
-  font-family: var(--mono);
-  font-size: 0.64rem;
-  font-weight: 600;
-  text-transform: uppercase;
+  margin: 0.75rem 0 0;
+  font-size: 0.8rem;
 }
 
 .place-detail {
@@ -525,7 +405,6 @@
   padding: 0;
   margin: 0;
   list-style: none;
-  border-top: 1px solid var(--rule);
 }
 
 .place-entry-list li {
@@ -534,7 +413,6 @@
   gap: 0.75rem;
   align-items: baseline;
   padding-block: 0.55rem;
-  border-bottom: 1px solid var(--rule);
 }
 
 .place-entry-list span,

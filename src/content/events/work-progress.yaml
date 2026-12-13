@@ -1,0 +1,14 @@
+id: work-progress
+title: Work Progress, SoHo
+type: life-event
+record_type: event
+media_type: life-event
+relation_to_bourdain: featured
+date: "1981"
+date_precision: year
+tags: [life, kitchens]
+people: [anthony-bourdain]
+places: [new-york-city]
+sources: [guardian-kitchen-confidential]
+related: [kitchen-confidential]
+status: confirmed

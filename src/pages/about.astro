@@ -1,48 +1,13 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
+import { withBase } from '../lib/site';
 ---
-
-<BaseLayout
-  title="About"
-  description="About the Bourdain Archive and how to send a correction."
->
-  <header class="page-intro about-intro">
-    <h1 class="page-title">About</h1>
-    <p class="lede">
-      The Bourdain Archive is an independent guide to Anthony Bourdain's books, articles,
-      television, films, interviews, and travels.
-    </p>
-  </header>
-
+<BaseLayout title="About">
+  <h1 class="page-title">About</h1>
   <div class="prose-grid">
-    <section>
-      <h2>What is included</h2>
-      <p>
-        Bourdain's work comes first. The site also includes substantial appearances and published
-        reporting and criticism about him.
-      </p>
-    </section>
-    <section>
-      <h2>Copyright</h2>
-      <p>
-        Covers and posters identify each work. Links lead to the original publishers,
-        broadcasters, libraries, and publications. The site is not affiliated with Bourdain's
-        estate.
-      </p>
-    </section>
-    <section>
-      <h2>Corrections</h2>
-      <p>
-        If a title, date, episode order, link, or image is wrong, send the page and a source that
-        confirms the correction.
-      </p>
-    </section>
+    <p>This independent archive has no affiliation with Anthony Bourdain’s estate.</p>
+    <p><a href={withBase('/sources/')}>Sources</a></p>
+    <p id="photographs"><a href={withBase('/photographs/')}>Photographs and credits</a></p>
+    <p><a href="https://github.com/h0rv/bourdain-archive">Corrections and additions</a></p>
   </div>
-
-  <section class="contribute-band">
-    <h2>Send a correction</h2>
-    <p>
-      <a class="primary-action" href="https://github.com/h0rv/bourdain-archive">Open GitHub</a>
-    </p>
-  </section>
 </BaseLayout>

@@ -1,7 +1,3 @@
-/*
-  Flat editorial skin: cream paper, black ink, hard type.
-  Split by concern so the archive UI stays maintainable.
-*/
 @import "./tokens.css";
 @import "./base.css";
 @import "./layout.css";
