@@ -21,7 +21,7 @@ const timeline = sourceTimelineDate(data);
 const group = sourceGroupFor(data);
 ---
 
-<BaseLayout title={data.title} description={data.notes ?? data.title}>
+<BaseLayout title={data.title} description={data.notes ?? data.title} noindex>
   <article class="catalog-page">
     <header class="catalog-intro">
       <h1 class="page-title">{data.title}</h1>

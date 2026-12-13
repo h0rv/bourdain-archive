@@ -3,7 +3,7 @@ import BaseLayout from '../../layouts/BaseLayout.astro';
 import { photographs } from '../../lib/photographs';
 import { withBase } from '../../lib/site';
 ---
-<BaseLayout title="Photographs">
+<BaseLayout title="Photographs" description="Photographs of Anthony Bourdain in Taipei in 2012 and at the 2014 Peabody Awards, with photographer credits and original sources.">
   <h1 class="sr-only">Photographs of Anthony Bourdain</h1>
   <div class="photographs">
     {photographs.map(({id, date, caption, author, source, title, alt, width, height}) => (

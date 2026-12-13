@@ -34,6 +34,7 @@
     "yaml": "^2.8.3"
   },
   "devDependencies": {
+    "@napi-rs/canvas": "^0.1.80",
     "oxfmt": "^0.64.0",
     "oxlint": "^1.79.0",
     "oxlint-tsgolint": "^7.0.2001",

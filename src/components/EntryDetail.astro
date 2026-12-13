@@ -40,12 +40,15 @@ const {
 const data = entry.data;
 const title = entryTitle(entry);
 const displayStatus = visibleStatus(data.status);
-const noindex = data.status !== 'confirmed' && data.status !== 'partial';
 
 const sourceById = new Map(sources.map((source: any) => [source.data.id, source]));
 const referencedSources = (data.sources ?? [])
   .map((id: string) => sourceById.get(id))
   .filter(Boolean);
+
+const sourcedEpisode = data.type === 'episode' && data.status === 'needs-review' &&
+  data.date && data.summary && referencedSources.length > 0 && data.show && data.season != null && data.episode != null;
+const noindex = data.index_mode === 'hidden' || (!sourcedEpisode && !['confirmed', 'partial'].includes(data.status));
 
 const relatedById = new Map(
   relatedEntries.map((item: any) => [item.entry.data.id, item]),
@@ -158,6 +161,22 @@ const episodeCode =
   data.season != null && data.episode != null
     ? `S${String(data.season).padStart(2, '0')}E${String(data.episode).padStart(2, '0')}`
     : undefined;
+const isEpisode = data.type === 'episode' && data.show && episodeCode;
+const pageName = isEpisode ? `${data.show}: ${title} (${episodeCode})` : title;
+const context = isEpisode ? `${pageName}. ` : '';
+const summary = data.summary || [title, data.publication, data.date].filter(Boolean).join(', ');
+const description = `${context}${summary}`.replace(/\s+/g, ' ').replace(/^(.{1,180})\s.+$/, '$1…');
+const entity = {name: title, datePublished: data.date ?? undefined, image: heroImage};
+const mainEntity = isEpisode ? {
+  '@type': 'TVEpisode', ...entity, episodeNumber: data.episode,
+  partOfSeason: {'@type': 'TVSeason', seasonNumber: data.season},
+  partOfSeries: {'@type': 'TVSeries', name: data.show},
+} : data.type === 'show' ? {
+  '@type': 'TVSeries', ...entity,
+} : data.type === 'book' ? {
+  '@type': 'Book', ...entity, isbn: data.jacket?.isbn,
+  author: data.creator?.map((id: string) => ({ '@type': 'Person', name: humanizeIdentifier(id) })),
+} : undefined;
 const hasRecordDetails =
   Boolean(data.publication) ||
   Boolean(data.host) ||
@@ -166,7 +185,13 @@ const hasRecordDetails =
   showContributors ||
   roleCredits.length > 0;
 ---
-<BaseLayout title={title} description={data.summary ?? title} image={heroImage} noindex={noindex}>
+<BaseLayout
+  title={pageName}
+  headline={title}
+  description={description}
+  mainEntity={mainEntity}
+  noindex={noindex}
+>
   <article class="entry-detail">
     <header
       class:list={[

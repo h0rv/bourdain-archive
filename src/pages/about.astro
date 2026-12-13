@@ -2,12 +2,14 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { withBase } from '../lib/site';
 ---
-<BaseLayout title="About">
+<BaseLayout title="About" description="An independent Anthony Bourdain archive. Sources, photograph credits and how to send a correction.">
   <h1 class="page-title">About</h1>
   <div class="prose-grid">
     <p>This independent archive has no affiliation with Anthony Bourdain’s estate.</p>
     <p><a href={withBase('/sources/')}>Sources</a></p>
     <p id="photographs"><a href={withBase('/photographs/')}>Photographs and credits</a></p>
+    <p>Map previews use <a href="https://www.naturalearthdata.com/">Natural Earth</a> and locations from <a href="https://github.com/underthecurve/bourdain-travel-places">underthecurve</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>).</p>
     <p><a href="https://github.com/h0rv/bourdain-archive">Corrections and additions</a></p>
+    <p>We count page views with <a href="https://www.goatcounter.com/privacy">GoatCounter</a>. We don’t send search terms or use tracking cookies.</p>
   </div>
 </BaseLayout>

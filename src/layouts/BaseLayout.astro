@@ -5,23 +5,28 @@ import { withBase } from '../lib/site';
 interface Props {
   title?: string;
   description?: string;
-  image?: string;
+  headline?: string;
+  mainEntity?: Record<string, unknown>;
   noindex?: boolean;
 }
 
-const siteName = 'Bourdain Archive';
+const siteName = 'Anthony Bourdain Archive';
 const {
   title = siteName,
   description = "A guide to Anthony Bourdain's writing, television, films, interviews, and travels.",
-  image,
+  headline = title,
+  mainEntity,
   noindex = false,
 } = Astro.props;
-const pageTitle = title === siteName ? 'Anthony Bourdain Archive' : `${title} | ${siteName}`;
-const canonicalUrl = new URL(Astro.url.pathname, Astro.site ?? Astro.url.origin).href;
-const socialImage = new URL(
-  image ?? withBase('/images/taipei.jpg'),
-  Astro.site ?? Astro.url.origin,
-).href;
+const origin = Astro.site ?? Astro.url.origin;
+const home = new URL(withBase('/'), origin);
+const pageTitle = title === siteName ? siteName : `${title} | ${siteName}`;
+const canonicalUrl = new URL(Astro.url.pathname, origin).href;
+const relative = noindex ? '' : Astro.url.pathname.slice(home.pathname.length);
+const socialImage = new URL(`share/${relative}card.jpg`, home).href;
+const imageAlt = noindex ? siteName : pageTitle;
+const googleVerification = import.meta.env.PUBLIC_GOOGLE_SITE_VERIFICATION;
+const analytics = import.meta.env.PROD && import.meta.env.PUBLIC_GOATCOUNTER;
 const currentPath = Astro.url.pathname;
 const navItems = [
   { href: withBase('/writings/'), label: 'Writing' },
@@ -39,10 +44,15 @@ const isCurrent = (href: string) => {
 };
 const structuredData = {
   '@context': 'https://schema.org',
-  '@type': 'WebSite',
-  name: siteName,
+  '@type': 'WebPage',
+  url: canonicalUrl,
+  name: pageTitle,
+  headline,
   description,
-  url: new URL(withBase('/'), Astro.site ?? Astro.url.origin).href,
+  image: socialImage,
+  isPartOf: { '@type': 'WebSite', name: siteName, url: home.href },
+  about: { '@type': 'Person', name: 'Anthony Bourdain' },
+  mainEntity,
 };
 ---
 <!doctype html>
@@ -53,7 +63,9 @@ const structuredData = {
     <meta name="description" content={description} />
     <meta name="theme-color" content="#ffffff" />
     <meta name="color-scheme" content="light" />
-    {noindex && <meta name="robots" content="noindex,follow" />}
+    <meta name="robots" content={noindex ? 'noindex,follow' : 'max-image-preview:large'} />
+    {googleVerification && <meta name="google-site-verification" content={googleVerification} />}
+    <link rel="sitemap" type="application/xml" href={new URL('sitemap.xml', home).href} />
     <link rel="canonical" href={canonicalUrl} />
     <meta property="og:site_name" content={siteName} />
     <meta property="og:type" content="website" />
@@ -61,6 +73,11 @@ const structuredData = {
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:image" content={socialImage} />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:alt" content={imageAlt} />
+    <meta name="twitter:image:alt" content={imageAlt} />
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:title" content={pageTitle} />
     <meta name="twitter:description" content={description} />
@@ -68,7 +85,7 @@ const structuredData = {
     <link rel="icon" href={withBase('/favicon-light.png')} type="image/png" sizes="512x512" />
     <link rel="apple-touch-icon" href={withBase('/apple-touch-icon.png')} />
     <title>{pageTitle}</title>
-    <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData)} />
+    <script is:inline type="application/ld+json" set:html={JSON.stringify(structuredData).replaceAll('<', '\\u003c')} />
   </head>
   <body>
     <a class="skip-link" href="#main-content">Skip to content</a>
@@ -105,5 +122,16 @@ const structuredData = {
     <main id="main-content" class="site-main" tabindex="-1">
       <slot />
     </main>
+    {analytics && (
+      <script is:inline data-counter={analytics}>
+        if (!navigator.globalPrivacyControl && navigator.doNotTrack !== '1') {
+          const beacon = new Image();
+          beacon.referrerPolicy = 'no-referrer';
+          const endpoint = new URL('/count', document.currentScript.dataset.counter);
+          endpoint.searchParams.set('p', location.pathname);
+          beacon.src = endpoint.href;
+        }
+      </script>
+    )}
   </body>
 </html>
