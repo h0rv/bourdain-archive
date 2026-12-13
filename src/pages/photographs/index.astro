@@ -6,10 +6,11 @@ import { withBase } from '../../lib/site';
 <BaseLayout title="Photographs" description="Photographs of Anthony Bourdain in Taipei in 2012 and at the 2014 Peabody Awards, with photographer credits and original sources.">
   <h1 class="sr-only">Photographs of Anthony Bourdain</h1>
   <div class="photographs">
-    {photographs.map(({id, date, caption, author, source, title, alt, width, height}) => (
+    {photographs.map(({id, date, caption, author, source, title, alt, width, height}, i) => (
       <figure id={id}>
         <a href={withBase(`/images/${id}.jpg`)}>
-          <img src={withBase(`/images/${id}.jpg`)} {alt} {width} {height} />
+          <img src={withBase(`/images/${id}.jpg`)} {alt} {width} {height} decoding="async"
+            loading={i === 0 ? 'eager' : 'lazy'} fetchpriority={i === 0 ? 'high' : 'auto'} />
         </a>
         <figcaption>
           {caption}, <time datetime={date}>{date.slice(0, 4)}</time><br />

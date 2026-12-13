@@ -162,10 +162,18 @@ const episodeCode =
     ? `S${String(data.season).padStart(2, '0')}E${String(data.episode).padStart(2, '0')}`
     : undefined;
 const isEpisode = data.type === 'episode' && data.show && episodeCode;
-const pageName = isEpisode ? `${data.show}: ${title} (${episodeCode})` : title;
-const context = isEpisode ? `${pageName}. ` : '';
+const editionLabels: Record<string, string> = {
+  book: 'book',
+  show: 'TV series',
+  adaptation: data.tags?.includes('television') ? 'TV series' : 'film',
+};
+const edition = editionLabels[data.type];
+const pageName = isEpisode ? `${data.show}: ${title} (${episodeCode})`
+  : edition && data.date ? `${title} (${data.date.slice(0, 4)} ${edition})` : title;
+const context = isEpisode ? `${data.show} ${episodeCode}. ` : '';
 const summary = data.summary || [title, data.publication, data.date].filter(Boolean).join(', ');
-const description = `${context}${summary}`.replace(/\s+/g, ' ').replace(/^(.{1,180})\s.+$/, '$1…');
+const text = `${context}${summary}`.replace(/\s+/g, ' ').trim();
+const description = text.length <= 160 ? text : `${text.slice(0, 160).replace(/\s+\S*$/, '')}…`;
 const entity = {name: title, datePublished: data.date ?? undefined, image: heroImage};
 const mainEntity = isEpisode ? {
   '@type': 'TVEpisode', ...entity, episodeNumber: data.episode,
@@ -204,7 +212,7 @@ const hasRecordDetails =
         <figure class="entry-artwork">
           <img
             src={heroImage}
-            alt=""
+            alt={data.jacket ? `${title}, first US edition cover` : ''}
             width={artworkDimensions.width}
             height={artworkDimensions.height}
             loading="eager"

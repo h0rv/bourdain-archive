@@ -2,6 +2,7 @@
 import 'maplibre-gl/dist/maplibre-gl.css';
 import BaseLayout from '../../layouts/BaseLayout.astro';
 import { getCollection } from 'astro:content';
+import travel from '../../../archive/derived/travel-places.json';
 import { entryHref } from '../../lib/content';
 import { withBase } from '../../lib/site';
 
@@ -13,7 +14,19 @@ for (const {data} of episodes) {
   episodeLinks.set(key, episodeLinks.has(key) ? null : entryHref('series', data.id));
 }
 
-const mapDataUrl = withBase('/archive/derived/travel-places.json');
+// Keep the raw dataset available for download, but send only what the map displays.
+const seen = new Set<string>();
+const places = travel.records
+  .filter(({city, country, show, season, episode, latitude, longitude}) => {
+    const key = [city, country, show, season, episode].join('|');
+    if (!Number.isFinite(latitude) || !Number.isFinite(longitude) || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  })
+  .map(({city, state, country, region, show, season, episode, title, latitude, longitude, source_url}, _id) => ({
+    _id, city, state, country, region, show, season, episode, title, latitude, longitude,
+    href: episodeLinks.get(`${show}:${title}`.toLowerCase()) ?? source_url,
+  }));
 const mapWorkerUrl = withBase('/vendor/maplibre/maplibre-gl-worker.js');
 ---
 
@@ -21,10 +34,10 @@ const mapWorkerUrl = withBase('/vendor/maplibre/maplibre-gl-worker.js');
   title="Anthony Bourdain’s travel map"
   description="Find the cities Anthony Bourdain visited in A Cook’s Tour, No Reservations, The Layover and Parts Unknown. Search by place or episode."
 >
-  <div class="places-map-page" data-url={mapDataUrl} data-worker-url={mapWorkerUrl}>
+  <div class="places-map-page" data-worker-url={mapWorkerUrl}>
     <h1 class="sr-only">Places visited by Anthony Bourdain</h1>
 
-    <script type="application/json" is:inline id="episode-links" set:html={JSON.stringify(Object.fromEntries(episodeLinks)).replaceAll('<', '\\u003c')} />
+    <script type="application/json" is:inline id="map-places" set:html={JSON.stringify(places).replaceAll('<', '\\u003c')} />
     <aside class="map-panel" aria-label="Place search">
       <div class="map-panel-head">
 
@@ -339,12 +352,11 @@ const mapWorkerUrl = withBase('/vendor/maplibre/maplibre-gl-worker.js');
       episode: number;
       latitude: number;
       longitude: number;
-      source_url?: string | null;
+      href?: string | null;
     };
 
     const mobile = window.matchMedia('(max-width: 760px)');
     const selection = document.querySelector<HTMLElement>('#map-selection')!;
-    const episodeLinks: Record<string, string | null> = JSON.parse(document.querySelector('#episode-links')!.textContent!);
     const shell = document.querySelector<HTMLElement>('.places-map-page');
     const panel = document.querySelector<HTMLElement>('.map-panel');
     const resultsEl = document.querySelector<HTMLOListElement>('#results');
@@ -353,11 +365,10 @@ const mapWorkerUrl = withBase('/vendor/maplibre/maplibre-gl-worker.js');
     const resetButton = document.querySelector<HTMLButtonElement>('#reset');
     const panelToggle = document.querySelector<HTMLButtonElement>('#panel-toggle');
     const errorEl = document.querySelector<HTMLElement>('#map-error');
-    const dataUrl = shell?.dataset.url;
     const workerUrl = shell?.dataset.workerUrl;
     const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-    let allPlaces: PlaceRecord[] = [];
+    const allPlaces: PlaceRecord[] = JSON.parse(document.querySelector('#map-places')!.textContent!);
     let visiblePlaces: PlaceRecord[] = [];
     let activeId: number | null = null;
     let mapReady = false;
@@ -463,8 +474,7 @@ const mapWorkerUrl = withBase('/vendor/maplibre/maplibre-gl-worker.js');
       meta.textContent = episodeLabel(place);
       popup.append(title, meta);
 
-      const internal = episodeLinks[`${place.show}:${place.title}`.toLowerCase()];
-      const href = internal || place.source_url;
+      const href = place.href;
       if (href) {
         try {
           const url = new URL(href, location.origin);
@@ -472,7 +482,7 @@ const mapWorkerUrl = withBase('/vendor/maplibre/maplibre-gl-worker.js');
             const link = document.createElement('a');
             link.className = 'map-popup-link';
             link.href = url.href;
-            link.textContent = internal ? 'Episode' : 'Source';
+            link.textContent = url.origin === location.origin ? 'Episode' : 'Source';
             popup.append(link);
           }
         } catch {
@@ -661,33 +671,6 @@ const mapWorkerUrl = withBase('/vendor/maplibre/maplibre-gl-worker.js');
       if (!mapReady && event.error && errorEl) errorEl.hidden = false;
     });
 
-    async function loadPlaces() {
-      if (!dataUrl) return;
-      try {
-        const response = await fetch(dataUrl);
-        if (!response.ok) throw new Error(`HTTP ${response.status}`);
-        const payload = await response.json();
-        const records = (payload.records ?? payload) as PlaceRecord[];
-        const seen = new Set<string>();
-        allPlaces = records
-          .filter(
-            (place) =>
-              Number.isFinite(place.latitude) && Number.isFinite(place.longitude),
-          )
-          .filter((place) => {
-            const key = [place.city, place.country, place.show, place.season, place.episode].join('|');
-            if (seen.has(key)) return false;
-            seen.add(key);
-            return true;
-          })
-          .map((place, index) => ({ ...place, _id: index }));
-        applyTextFilter();
-      } catch (error) {
-        console.error('Place data failed to load.', error);
-        if (errorEl) errorEl.hidden = false;
-      }
-    }
-
     searchEl?.addEventListener('focus', () => setPanelCollapsed(false));
     searchEl?.addEventListener('input', applyTextFilter);
     searchEl?.addEventListener('keydown', (event) => {
@@ -719,6 +702,6 @@ const mapWorkerUrl = withBase('/vendor/maplibre/maplibre-gl-worker.js');
       setPanelCollapsed(!panel?.classList.contains('is-collapsed'));
     });
 
-    loadPlaces();
+    applyTextFilter();
   </script>
 </BaseLayout>

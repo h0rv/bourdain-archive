@@ -12,6 +12,7 @@ import {
   mediaTypeLabels,
   previewForEntry,
 } from '../../lib/content';
+import { thumbnail } from '../../lib/thumbnail';
 import '../../styles/catalog.css';
 
 const collections = [
@@ -39,6 +40,7 @@ const catalog = collections
       const format = mediaTypeFor(data, collection);
       const title = entryTitle(entry);
       const preview = collection === 'events' ? { image: undefined } : previewForEntry(entry, linkPreviewCache.previews);
+      if (preview.image) preview.image = thumbnail(preview.image);
       const portrait = [
         'adaptation',
         'acted-role',
@@ -91,7 +93,7 @@ const formatOptions = [...new Set(catalog.map((item) => item.format))]
 ---
 
 <BaseLayout
-  title="Archive"
+  title="Search"
   description="Search Anthony Bourdain's writing, television, films, interviews, and major life events."
 >
   <div class="catalog-page" data-catalog>
@@ -150,6 +152,7 @@ const formatOptions = [...new Set(catalog.map((item) => item.format))]
             <a
               class:list={['catalog-row-image', item.portrait ? 'is-portrait' : 'is-landscape']}
               href={entryHref(item.collection, item.data.id)}
+              aria-label={item.title}
               tabindex="-1"
               data-image-src={item.preview.image}
             >

@@ -12,6 +12,7 @@ import {
   sourceTimelineDate,
 } from '../../lib/content';
 import { withBase } from '../../lib/site';
+import { thumbnail } from '../../lib/thumbnail';
 
 const works = await getCollection('works');
 const literature = await getCollection('literature');
@@ -44,12 +45,12 @@ const webWritingGroups = [
 
 const previewFor = (entry: any) => {
   const own = previewForEntry(entry, linkPreviewCache.previews);
-  if (own.image) return own;
+  if (own.image) return { ...own, image: thumbnail(own.image) };
   for (const sourceId of entry.data.sources ?? []) {
     const source = sourceById.get(sourceId);
     if (!source) continue;
     const sourcePreview = previewForEntry(source, linkPreviewCache.previews);
-    if (sourcePreview.image) return { ...own, image: sourcePreview.image };
+    if (sourcePreview.image) return { ...own, image: thumbnail(sourcePreview.image) };
   }
   return own;
 };
@@ -81,7 +82,7 @@ const previewFor = (entry: any) => {
                   <img
                     src={preview.image}
                     alt=""
-                    loading={index < 6 ? 'eager' : 'lazy'}
+                    loading={index < 2 ? 'eager' : 'lazy'}
                     fetchpriority={index < 2 ? 'high' : undefined}
                     decoding="async"
                     width="400"
@@ -114,7 +115,7 @@ const previewFor = (entry: any) => {
           const preview = previewFor(entry);
           return (
             <li>
-              <a class="editorial-list-media" href={entryHref('works', entry.data.id)}>
+              <a class="editorial-list-media" href={entryHref('works', entry.data.id)} aria-label={entryTitle(entry)}>
                 {preview.image ? (
                   <img src={preview.image} alt="" loading="lazy" decoding="async" width="320" height="200" />
                 ) : (
@@ -163,7 +164,7 @@ const previewFor = (entry: any) => {
         const preview = previewFor(entry);
         return (
           <li>
-            <a class="editorial-list-media" href={entryHref('literature', entry.data.id)}>
+            <a class="editorial-list-media" href={entryHref('literature', entry.data.id)} aria-label={entryTitle(entry)}>
               {preview.image ? (
                 <img src={preview.image} alt="" loading="lazy" decoding="async" width="320" height="200" />
               ) : (

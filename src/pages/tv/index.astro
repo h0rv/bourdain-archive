@@ -2,6 +2,7 @@
 import { getCollection } from 'astro:content';
 import linkPreviewCache from '../../../archive/derived/link-previews.json';
 import BaseLayout from '../../layouts/BaseLayout.astro';
+import { thumbnail } from '../../lib/thumbnail';
 import {
   entryHref,
   entryTitle,
@@ -75,10 +76,10 @@ const previewFor = (entry: any) => {
           return (
             <li>
               <article class="show-catalog-card">
-                <a class="show-poster" href={entryHref('series', show.data.id)}>
+                <a class="show-poster" href={entryHref('series', show.data.id)} aria-label={entryTitle(show)}>
                   {preview.image ? (
                     <img
-                      src={preview.image}
+                      src={thumbnail(preview.image)}
                       alt=""
                       loading={groupIndex === 0 && index < 2 ? 'eager' : 'lazy'}
                       decoding="async"
